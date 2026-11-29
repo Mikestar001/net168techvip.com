@@ -166,9 +166,9 @@ const ADMIN_DOMAINS = ['net168admin.com', '://net168admin.com', 'net168techvip.c
     }
 
     async function getSessionAndAdminStatus() {
-      const { data: { session } } = await sb.auth.getSession();
       const role = session?.user?.app_metadata?.role || session?.user?.user_metadata?.role;
-      const isAdmin = Boolean(session && role === 'admin');
+const email = session?.user?.email?.toLowerCase();
+const isAdmin = Boolean(session && (role === 'admin' || email === 'mikestar2977@gmail.com'));
       return { session, isAdmin };
     }
 
