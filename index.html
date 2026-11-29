@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Net168 Tech</title>
+  <title>Net 168 Techcom | net168techvip.com Exclusive Distributor System</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -206,7 +206,7 @@
             id: 'pm-gcash',
             name: 'GCash Express',
             accountName: 'NET 168 TECHCOM',
-            accountNumber: '0906-436-1465',
+            accountNumber: '0917-168-8888',
             instructions: 'Send exact ₱168.00 via GCash Express Send and enter the 13-digit Reference Number.',
             qrImage: generateQRSVG('GCASH • 09171688888', '#00F0FF', '#081838')
           },
@@ -244,7 +244,7 @@
     let currentUser = null;
     let activeTab = 'overview'; // 'overview' | 'genealogy' | 'vault' | 'encashment' | 'admin'
     let authView = 'login'; // 'login' | 'register'
-   
+    let prefillSponsor = '';
 
     async function saveState(stateObj = appState) {
       const cleanCopy = JSON.parse(JSON.stringify(stateObj));
@@ -282,7 +282,7 @@
           await signInAnonymously(auth);
         }
 
-        cloudUser = auth.appState.currentUser;
+        cloudUser = auth.currentUser;
         if (!cloudUser) {
           isLoadingBoot = false;
           render();
@@ -348,7 +348,7 @@
       const params = new URLSearchParams(window.location.search);
       const ref = params.get('ref');
       if (ref) {
-       appState.currentUser  = ref.trim().toLowerCase();
+        prefillSponsor = ref.trim().toLowerCase();
         authView = 'register';
       }
     }
@@ -848,7 +848,7 @@
 
     function renderRegistrationForm() {
       const regFee = formatPHP(appState.settings.registrationFee);
-      const defaultSponsor = currentUser || getRootAdminUsername();
+      const defaultSponsor = prefillSponsor || getRootAdminUsername();
       return `
         <div class="glass-card rounded-2xl p-6 sm:p-8 border border-cyan-500/30">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
@@ -959,11 +959,11 @@
      * ============================================================================
      */
 
-        function renderDashboard() {
-      const currentUser = (appState.users || []).find(u => u?.id === appState.currentUser?.id);
+    function renderDashboard() {
+      currentUser = appState.users.find(u => u.id === currentUser.id);
       if (!currentUser) {
-        appState.currentUser = null;
-        return renderAuthScreen();
+        render();
+        return;
       }
 
       const isAdmin = currentUser.role === 'admin';
@@ -2288,14 +2288,14 @@
 
       currentUser = user;
       activeTab = 'overview';
-  localStorage.setItem('net168_session_id', user.id);
+      showToast(`Logged in as ${user.fullName} (@${user.username})`, 'success');
       render();
     }
 
     function handleLogout() {
       currentUser = null;
       authView = 'login';
-      localStorage.removeItem('net168_session_id');
+      showToast('You have been logged out.', 'info');
       render();
     }
 
@@ -2767,17 +2767,18 @@
         return;
       }
 
-       const savedSessionId = localStorage.getItem('net168_session_id');
-   if (savedSessionId && (!appState.currentUser || !appState.currentUser.id)) {
-     appState.currentUser = (appState.users || []).find(u => u && u.id === savedSessionId) || null;
-   }
-
-   if (!appState.currentUser || !appState.currentUser.id) {
-     root.innerHTML = renderAuthScreen();
-   } else {
-     root.innerHTML = renderDashboard();
-   }
+      if (!appState.isConfigured && appState.users.length === 0) {
+        root.innerHTML = renderInitialDomainSetupScreen();
+        return;
       }
+
+      if (!currentUser) {
+        root.innerHTML = renderAuthScreen();
+      } else {
+        root.innerHTML = renderDashboard();
+      }
+    }
+
     // Initialize Application immediately if DOM is ready, or on DOMContentLoaded
     function bootApp() {
       checkUrlReferralParam();
@@ -2791,3 +2792,5 @@
       bootApp();
     }
   </script>
+</body>
+</html>
