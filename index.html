@@ -149,76 +149,101 @@
         <div class="glass-card rounded-2xl p-6 border-amber-500/30">
           <div class="flex items-center justify-between mb-2">
             <span class="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              MASTER ROOT &bull; 2FA ADMIN EXCLUSIVE
+              MASTER ROOT &bull; ONE-TIME ADMIN SETUP
             </span>
             <span class="text-[11px] font-mono text-emerald-400">ROOT-001</span>
           </div>
-          <p class="text-xs text-slate-400 leading-relaxed mb-3.5">
-            Master Root (<span class="font-mono text-slate-200">@root</span>) is exclusive to the Admin Account and requires <strong class="text-cyan-300">2-Factor Authentication (Email + Contact Number OTP)</strong>.
+          <p id="masterRootCardDesc" class="text-xs text-slate-400 leading-relaxed mb-3.5">
+            Initialize your exclusive <strong class="text-cyan-300">Master Root (@root)</strong> admin profile and password once. After setup, sign in directly with your Master Root password.
           </p>
 
-          <!-- Step 1: Factor 1 (Email + Contact Number Verification) -->
-          <div id="master2faStep1" class="space-y-2.5">
+          <!-- Step 1: One-Time Master Root Initialization Form -->
+          <form id="masterRootSetupForm" class="space-y-2.5">
             <div>
-              <label for="admin2faEmailInput" class="sr-only">Admin Email Address</label>
+              <label for="rootSetupName" class="block text-[11px] font-semibold text-slate-300 mb-1">Admin Full Name *</label>
               <input
-                id="admin2faEmailInput"
-                type="password"
-                placeholder="Factor 1: Enter Admin Email Address..."
-                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-500"
+                id="rootSetupName"
+                type="text"
+                required
+                placeholder="Enter Master Admin Name"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-amber-500"
               />
             </div>
-            <div>
-              <label for="admin2faContactInput" class="sr-only">Admin Contact Number</label>
-              <input
-                id="admin2faContactInput"
-                type="password"
-                placeholder="Factor 2: Enter Admin Contact Number..."
-                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-500"
-              />
-            </div>
-            <button
-              type="button"
-              id="requestAdmin2faBtn"
-              class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-md transition cursor-pointer"
-            >
-              Verify Email &amp; Contact &rarr; Send 2FA OTP
-            </button>
-          </div>
-
-          <!-- Step 2: 6-Digit Dual-Channel OTP Verification -->
-          <div id="master2faStep2" class="hidden space-y-2.5 pt-2 border-t border-slate-800/80">
-            <div class="rounded-xl bg-cyan-500/10 border border-cyan-500/30 p-2.5 text-[11px] text-cyan-200">
-              <div class="font-bold">2FA Security Code Dispatched</div>
-              <div class="text-slate-300 mt-0.5">
-                Verification code sent to your bound Email &amp; Contact Number.
-                <span class="block font-mono text-amber-300 mt-1">Simulated OTP: <strong id="simulatedOtpDisplay"></strong></span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label for="rootSetupContact" class="block text-[11px] font-semibold text-slate-300 mb-1">Contact Number *</label>
+                <input
+                  id="rootSetupContact"
+                  type="tel"
+                  required
+                  placeholder="0917-000-0000"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+              <div>
+                <label for="rootSetupTitle" class="block text-[11px] font-semibold text-slate-300 mb-1">Admin Role Title</label>
+                <input
+                  id="rootSetupTitle"
+                  type="text"
+                  value="Founder & Master Root"
+                  required
+                  class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+                />
               </div>
             </div>
-            <div class="flex gap-2">
-              <input
-                id="admin2faOtpInput"
-                type="text"
-                maxlength="6"
-                placeholder="6-digit OTP"
-                class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono tracking-widest text-center text-white focus:outline-none focus:border-emerald-500"
-              />
-              <button
-                type="button"
-                id="confirmAdmin2faBtn"
-                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer"
-              >
-                Unlock Root
-              </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label for="rootSetupPassword" class="block text-[11px] font-semibold text-slate-300 mb-1">Create Root Password *</label>
+                <input
+                  id="rootSetupPassword"
+                  type="password"
+                  required
+                  placeholder="Create password"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+              <div>
+                <label for="rootSetupConfirmPassword" class="block text-[11px] font-semibold text-slate-300 mb-1">Confirm Password *</label>
+                <input
+                  id="rootSetupConfirmPassword"
+                  type="password"
+                  required
+                  placeholder="Confirm password"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
             </div>
             <button
-              type="button"
-              id="resetAdmin2faBtn"
-              class="text-[11px] text-slate-400 hover:text-slate-200 underline cursor-pointer"
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-md transition cursor-pointer"
             >
-              &larr; Back to Email &amp; Contact Verification
+              Complete One-Time Root Setup &amp; Enter Console &rarr;
             </button>
-          </div>
+          </form>
+
+          <!-- Step 2: Master Root Password Login (Shown once setup is completed) -->
+          <form id="masterRootLoginForm" class="hidden space-y-2.5 pt-2 border-t border-slate-800/80">
+            <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2.5 text-[11px] text-emerald-200 flex items-center justify-between">
+              <span>✔ Master Root Initialized (<strong id="configuredRootOwnerLabel"></strong>)</span>
+              <span class="font-mono text-[10px] text-amber-300">@root</span>
+            </div>
+            <div>
+              <label for="masterRootPasswordInput" class="block text-[11px] font-semibold text-slate-300 mb-1">Master Root Password</label>
+              <input
+                id="masterRootPasswordInput"
+                type="password"
+                required
+                placeholder="Enter your Master Root password"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+            <button
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-md transition cursor-pointer"
+            >
+              Unlock Master Root Console &rarr;
+            </button>
+          </form>
         </div>
 
       </div>
@@ -796,7 +821,7 @@
               <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
                 MASTER ROOT ADMIN CONSOLE &bull; ROOT-001
               </span>
-              <span class="text-xs font-mono text-emerald-400">2FA Verified (Email &amp; Contact Protected)</span>
+              <span class="text-xs font-mono text-emerald-400">One-Time Admin Credentials Active</span>
             </div>
             <p class="text-xs text-slate-400 mt-1">
               Generate Paid/Free codes, activate pre-registrations, edit member names/passwords, configure Complan rebates, and update GCash/Maya QR codes.
@@ -1005,45 +1030,42 @@
   <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
   <!-- ===================================================================== -->
   <script>
-    const MASTER_ADMIN_EMAIL = 'mikestar2977@gmail.com';
-    const MASTER_ADMIN_CONTACT = '09170000168';
-
     // Default Zero-State Application Data
     function createInitialZeroState() {
       return {
         complan: {
           registrationAmount: 168.00,
-          directReferral: 50.00,       // Level 1
-          leadershipBonus: 20.00,      // Level 2 Only
-          unilevelPool: 40.00          // Levels 3 to 10 (₱40 / 8 = ₱5.00 per level)
+          directReferral: 50.00,
+          leadershipBonus: 20.00,
+          unilevelPool: 40.00 // Divided equally across Levels 3 to 10 (8 levels = ₱5.00/level)
         },
         paymentModes: [
           {
             id: 'gcash',
-            name: 'GCash Express',
+            name: 'GCash',
             accountName: 'NET 168 TECHCOM',
             accountNumber: '0917-168-0168',
-            qrPayload: 'GCASH://PAY?ACCOUNT=09171680168&NAME=NET168TECHCOM&AMT=168'
+            qrPayload: 'GCASH://NET168TECHCOM/09171680168/PHP168'
           },
           {
             id: 'maya',
-            name: 'Maya Wallet',
+            name: 'Maya',
             accountName: 'NET 168 TECHCOM',
             accountNumber: '0918-168-0168',
-            qrPayload: 'MAYA://PAY?ACCOUNT=09181680168&NAME=NET168TECHCOM&AMT=168'
+            qrPayload: 'MAYA://NET168TECHCOM/09181680168/PHP168'
           }
         ],
         members: [
           {
             id: 'ROOT-001',
             name: 'Master Root Admin',
-            email: MASTER_ADMIN_EMAIL,
-            contact: '0917-000-0168',
+            email: 'PROTECTED-ROOT',
+            contact: 'PROTECTED',
             username: 'root',
-            password: 'MasterRootDevice@168',
+            password: '',
             sponsorUsername: null,
-            status: 'PAID_SLOT', // PAID_SLOT | FREE_SLOT | PRE_REG
-            refNumber: 'MASTER-ROOT-2FA',
+            status: 'PAID_SLOT',
+            refNumber: 'MASTER-ROOT-GENESIS',
             isMasterRoot: true,
             availableWallet: 0.00,
             directEarnings: 0.00,
@@ -1052,7 +1074,7 @@
             ledger: []
           }
         ],
-        codes: [], // { pin, type: 'PAID'|'FREE', ownerUsername, status: 'AVAILABLE'|'USED', usedBy }
+        codes: [],
         encashmentRequests: []
       };
     }
@@ -1061,71 +1083,56 @@
     let activeUser = null;
     let tuesdayWindowOpen = true;
     let editingMemberUsername = null;
-    let pending2faOtp = null;
-    const fmtPHP = (n) => '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+    // Currency Formatter (Philippine Peso)
+    function fmtPHP(val) {
+      return '₱' + Number(val || 0).toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    // Toast Notification Utility (Replaces alert/confirm)
     function showToast(title, message, type = 'info') {
       const container = document.getElementById('toastContainer');
-      const palette = {
-        success: 'bg-slate-900 border-emerald-500/50 text-emerald-300',
-        warning: 'bg-slate-900 border-amber-500/50 text-amber-300',
-        error: 'bg-slate-900 border-rose-500/50 text-rose-300',
-        info: 'bg-slate-900 border-cyan-500/50 text-cyan-300'
+      const toast = document.createElement('div');
+      const borderMap = {
+        success: 'border-emerald-500/40 bg-slate-900/95 text-emerald-200',
+        error: 'border-rose-500/40 bg-slate-900/95 text-rose-200',
+        warning: 'border-amber-500/40 bg-slate-900/95 text-amber-200',
+        info: 'border-cyan-500/40 bg-slate-900/95 text-cyan-200'
       };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto rounded-xl border p-3.5 shadow-2xl transition-all duration-300 ${palette[type] || palette.info}`;
-      el.innerHTML = `<div class="text-xs font-bold">${title}</div><div class="text-[11px] text-slate-300 mt-0.5">${message}</div>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => el.remove(), 300);
-      }, 3800);
-    }
-
-    function copyTextToClipboard(text, label) {
-      const tmp = document.createElement('input');
-      tmp.value = text;
-      document.body.appendChild(tmp);
-      tmp.select();
-      document.execCommand('copy');
-      document.body.removeChild(tmp);
-      showToast(`${label} Copied`, text, 'success');
-    }
-
-    // Generate deterministic clean SVG QR representation for any Payment Mode payload
-    function buildQrSvg(payload, label) {
-      let hash = 0;
-      for (let i = 0; i < payload.length; i++) {
-        hash = ((hash << 5) - hash) + payload.charCodeAt(i);
-        hash |= 0;
-      }
-      const size = 11;
-      let cells = '';
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const isFinder = (r < 3 && c < 3) || (r < 3 && c >= size - 3) || (r >= size - 3 && c < 3);
-          const bit = isFinder || (((Math.abs(hash + r * 17 + c * 31)) % 3) === 0);
-          if (bit) {
-            cells += `<rect x="${14 + c * 10}" y="${14 + r * 10}" width="8.5" height="8.5" rx="1.5" fill="#0f172a"/>`;
-          }
-        }
-      }
-      return `
-        <div class="inline-block bg-white p-2.5 rounded-xl shadow-md">
-          <svg width="138" height="138" viewBox="0 0 138 138" xmlns="http://www.w3.org/2000/svg">
-            <rect width="138" height="138" rx="8" fill="#ffffff"/>
-            ${cells}
-          </svg>
-        </div>
-        <div class="text-[10px] font-mono text-slate-400 break-all mt-1">${label}</div>
+      toast.className = `pointer-events-auto rounded-xl border p-3.5 shadow-xl backdrop-blur-md transition-all ${borderMap[type] || borderMap.info}`;
+      toast.innerHTML = `
+        <div class="text-xs font-bold text-white">${title}</div>
+        <div class="text-[11px] mt-0.5 opacity-90">${message}</div>
       `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
     }
 
-    // =========================================================================
-    // COMPLAN PAYOUT ENGINE (DIRECT ₱50, LEADERSHIP L2 ₱20, UNILEVEL L3-10 ₱40/8)
-    // =========================================================================
+    // Clipboard Copy Helper (Uses execCommand fallback for iFrame compatibility)
+    function copyTextToClipboard(text, label = 'Text') {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} Copied`, text, 'success');
+      } catch (err) {
+        showToast('Copy Failed', 'Please select and copy the link manually.', 'warning');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Complan 10-Level Rebate Distribution Engine (Triggered on Paid Slot Activation)
     function distributeComplanRebates(activatedMember, slotType) {
-      // Only PAID slots trigger ₱168 registration rebates; FREE slots activate without cash pool
       if (slotType !== 'PAID_SLOT') return;
 
       const { directReferral, leadershipBonus, unilevelPool } = state.complan;
@@ -1133,171 +1140,222 @@
       const nowStr = new Date().toLocaleString('en-PH');
 
       let currentUplineUsername = activatedMember.sponsorUsername;
-      let level = 1;
-
-      while (currentUplineUsername && level <= 10) {
-        const upline = state.members.find((m) => m.username.toLowerCase() === currentUplineUsername.toLowerCase());
+      for (let level = 1; level <= 10; level++) {
+        if (!currentUplineUsername) break;
+        const upline = state.members.find(
+          (m) => m.username.toLowerCase() === currentUplineUsername.toLowerCase()
+        );
         if (!upline) break;
 
-        let bonusAmount = 0;
-        let bonusType = '';
-        let fieldKey = '';
+        let bonus = 0;
+        let label = '';
 
         if (level === 1) {
-          bonusAmount = directReferral;
-          bonusType = `Direct Referral Income (Level 1) from @${activatedMember.username}`;
-          fieldKey = 'directEarnings';
+          bonus = Number(directReferral);
+          upline.directEarnings = Number((upline.directEarnings + bonus).toFixed(2));
+          label = `Level 1 Direct Referral Bonus from @${activatedMember.username}`;
         } else if (level === 2) {
-          bonusAmount = leadershipBonus;
-          bonusType = `Leadership Bonus / Indirect Referral (Level 2) from @${activatedMember.username}`;
-          fieldKey = 'leadershipEarnings';
-        } else if (level >= 3 && level <= 10) {
-          bonusAmount = unilevelPerLevel;
-          bonusType = `Unilevel Rebate (Level ${level} of 10) from @${activatedMember.username}`;
-          fieldKey = 'unilevelEarnings';
+          bonus = Number(leadershipBonus);
+          upline.leadershipEarnings = Number((upline.leadershipEarnings + bonus).toFixed(2));
+          label = `Level 2 Leadership Bonus (Indirect Referral) from @${activatedMember.username}`;
+        } else {
+          bonus = unilevelPerLevel;
+          upline.unilevelEarnings = Number((upline.unilevelEarnings + bonus).toFixed(2));
+          label = `Level ${level} Unilevel Rebate from @${activatedMember.username}`;
         }
 
-        if (bonusAmount > 0) {
-          upline.availableWallet = Number((upline.availableWallet + bonusAmount).toFixed(2));
-          upline[fieldKey] = Number((upline[fieldKey] + bonusAmount).toFixed(2));
+        if (bonus > 0) {
+          upline.availableWallet = Number((upline.availableWallet + bonus).toFixed(2));
           upline.ledger.unshift({
             timestamp: nowStr,
             type: 'CREDIT',
-            amount: bonusAmount,
-            description: bonusType,
+            amount: bonus,
+            description: label,
             status: upline.status === 'PRE_REG' ? 'HELD (UNPAID ACCOUNT)' : 'AVAILABLE'
           });
         }
 
         currentUplineUsername = upline.sponsorUsername;
-        level++;
       }
     }
 
-    // =========================================================================
-    // PUBLIC AUTH & PRE-REGISTRATION VIEW RENDERING
-    // =========================================================================
+    // Generate Visual SVG QR Code Pattern from Payload
+    function buildQrSvg(payloadText) {
+      let hash = 0;
+      for (let i = 0; i < payloadText.length; i++) {
+        hash = (hash * 31 + payloadText.charCodeAt(i)) >>> 0;
+      }
+      const size = 9;
+      let cells = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const isCorner =
+            (r < 2 && c < 2) ||
+            (r < 2 && c >= size - 2) ||
+            (r >= size - 2 && c < 2);
+          const bit = ((hash >> ((r * size + c) % 24)) & 1) === 1;
+          if (isCorner || bit) {
+            cells += `<rect x="${c * 10 + 5}" y="${r * 10 + 5}" width="8" height="8" rx="1.5" fill="#06b6d4" />`;
+          }
+        }
+      }
+      return `
+        <svg viewBox="0 0 100 100" class="w-28 h-28 mx-auto rounded-lg bg-slate-950 p-1.5 border border-cyan-500/30">
+          ${cells}
+        </svg>
+      `;
+    }
+
+    // Render Public Complan Cards, Payment QR & Registered Quick Logins
     function renderPublicComplanAndQr() {
       const { registrationAmount, directReferral, leadershipBonus, unilevelPool } = state.complan;
-      const perLvl = (unilevelPool / 8).toFixed(2);
+      const summaryEl = document.getElementById('publicComplanSummary');
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-2.5">
+            <div class="text-[10px] font-mono text-slate-400">ENTRY PACKAGE</div>
+            <div class="text-sm font-black font-mono text-white mt-0.5">${fmtPHP(registrationAmount)}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-2.5">
+            <div class="text-[10px] font-mono text-slate-400">DIRECT (LVL 1)</div>
+            <div class="text-sm font-black font-mono text-emerald-400 mt-0.5">${fmtPHP(directReferral)}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-2.5">
+            <div class="text-[10px] font-mono text-slate-400">LEADERSHIP (LVL 2)</div>
+            <div class="text-sm font-black font-mono text-amber-400 mt-0.5">${fmtPHP(leadershipBonus)}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-2.5">
+            <div class="text-[10px] font-mono text-slate-400">UNILEVEL (LVL 3–10)</div>
+            <div class="text-sm font-black font-mono text-purple-400 mt-0.5">${fmtPHP(unilevelPool)} ÷ 8</div>
+          </div>
+        `;
+      }
 
-      document.getElementById('publicComplanSummary').innerHTML = `
-        <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
-          <div class="text-[10px] font-mono text-slate-400">REGISTRATION</div>
-          <div class="text-sm font-extrabold font-mono text-white mt-0.5">${fmtPHP(registrationAmount)}</div>
-        </div>
-        <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
-          <div class="text-[10px] font-mono text-slate-400">DIRECT (LVL 1)</div>
-          <div class="text-sm font-extrabold font-mono text-emerald-400 mt-0.5">${fmtPHP(directReferral)}</div>
-        </div>
-        <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
-          <div class="text-[10px] font-mono text-slate-400">LEADERSHIP (LVL 2)</div>
-          <div class="text-sm font-extrabold font-mono text-amber-400 mt-0.5">${fmtPHP(leadershipBonus)}</div>
-        </div>
-        <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
-          <div class="text-[10px] font-mono text-slate-400">UNILEVEL (LVL 3–10)</div>
-          <div class="text-sm font-extrabold font-mono text-purple-400 mt-0.5">${fmtPHP(unilevelPool)} (₱${perLvl}/lvl)</div>
-        </div>
-      `;
-
-      // Payment Mode Selector & QR Display
       const paySelect = document.getElementById('publicPaymentSelect');
-      const currentVal = paySelect.value || state.paymentModes[0].id;
-      paySelect.innerHTML = state.paymentModes.map((pm) => `<option value="${pm.id}">${pm.name}</option>`).join('');
-      paySelect.value = currentVal;
+      const currentSelected = paySelect.value || state.paymentModes[0].id;
+      paySelect.innerHTML = state.paymentModes
+        .map((pm) => `<option value="${pm.id}">${pm.name} — ${pm.accountNumber}</option>`)
+        .join('');
+      paySelect.value = currentSelected;
 
-      const activePm = state.paymentModes.find((pm) => pm.id === paySelect.value) || state.paymentModes[0];
-      document.getElementById('publicPaymentQrCard').innerHTML = `
-        ${buildQrSvg(activePm.qrPayload, activePm.qrPayload)}
-        <div class="pt-1 border-t border-slate-800 text-xs">
-          <div class="font-bold text-white">${activePm.accountName}</div>
-          <div class="font-mono text-cyan-300 text-[11px]">${activePm.accountNumber}</div>
-        </div>
-      `;
-
-      // Check URL ?ref= parameter
-      const params = new URLSearchParams(window.location.search);
-      const refParam = params.get('ref');
-      if (refParam) {
-        document.getElementById('regSponsor').value = refParam;
+      const selectedPm = state.paymentModes.find((pm) => pm.id === paySelect.value) || state.paymentModes[0];
+      const qrCard = document.getElementById('publicPaymentQrCard');
+      if (qrCard && selectedPm) {
+        qrCard.innerHTML = `
+          <div class="text-xs font-bold text-cyan-300">${selectedPm.name} Official QR</div>
+          ${buildQrSvg(selectedPm.qrPayload)}
+          <div class="text-[11px] font-semibold text-white">${selectedPm.accountName}</div>
+          <div class="text-xs font-mono text-emerald-400">${selectedPm.accountNumber}</div>
+          <div class="text-[10px] font-mono text-slate-500 break-all">${selectedPm.qrPayload}</div>
+        `;
       }
 
       // Render Quick Member Buttons if non-root members exist
-      const regularMembers = state.members.filter((m) => !m.isMasterRoot);
-      const quickWrap = document.getElementById('quickMemberLoginList');
+      const nonRootMembers = state.members.filter((m) => !m.isMasterRoot);
+      const quickListWrapper = document.getElementById('quickMemberLoginList');
       const quickBtns = document.getElementById('quickMemberButtons');
-      if (regularMembers.length > 0) {
-        quickWrap.classList.remove('hidden');
-        quickBtns.innerHTML = regularMembers.map((m) => `
-          <button
-            type="button"
-            onclick="loginMemberDirectly('${m.username}')"
-            class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-cyan-300 cursor-pointer"
-          >
-            @${m.username} (${m.status === 'PRE_REG' ? 'Pre-Reg' : 'Active'})
-          </button>
-        `).join('');
+      if (nonRootMembers.length > 0) {
+        quickListWrapper.classList.remove('hidden');
+        quickBtns.innerHTML = nonRootMembers
+          .map(
+            (m) => `
+            <button
+              type="button"
+              onclick="loginMemberDirectly('${m.username}')"
+              class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-cyan-300 cursor-pointer"
+            >
+              @${m.username}
+            </button>
+          `
+          )
+          .join('');
       } else {
-        quickWrap.classList.add('hidden');
+        quickListWrapper.classList.add('hidden');
+      }
+
+      // Pre-fill sponsor from URL ?ref= parameter if present
+      const urlParams = new URLSearchParams(window.location.search);
+      const refParam = urlParams.get('ref');
+      if (refParam) {
+        document.getElementById('regSponsor').value = refParam;
       }
     }
 
     document.getElementById('publicPaymentSelect').addEventListener('change', renderPublicComplanAndQr);
 
-    // Master Root 2-Factor Authentication (Email + Contact Number + OTP)
-    function normalizePhoneDigits(phoneStr) {
-      let digits = (phoneStr || '').replace(/\D/g, '');
-      if (digits.startsWith('63') && digits.length === 12) {
-        digits = '0' + digits.slice(2);
+    let isMasterRootInitialized = false;
+
+    function syncMasterRootAuthCard() {
+      const rootMember = state.members.find((m) => m.isMasterRoot);
+      const setupForm = document.getElementById('masterRootSetupForm');
+      const loginForm = document.getElementById('masterRootLoginForm');
+      const desc = document.getElementById('masterRootCardDesc');
+
+      if (!isMasterRootInitialized) {
+        setupForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        desc.innerHTML = 'Initialize your exclusive <strong class="text-cyan-300">Master Root (@root)</strong> admin profile and password once. After setup, sign in directly with your Master Root password.';
+      } else {
+        setupForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        document.getElementById('configuredRootOwnerLabel').textContent = rootMember ? rootMember.name : 'Master Admin';
+        desc.innerHTML = 'Master Root (<span class="font-mono text-slate-200">@root</span>) is configured. Enter your Master Root password to access admin governance.';
       }
-      return digits;
     }
 
-    document.getElementById('requestAdmin2faBtn').addEventListener('click', () => {
-      const emailVal = (document.getElementById('admin2faEmailInput').value || '').trim().toLowerCase();
-      const contactVal = normalizePhoneDigits(document.getElementById('admin2faContactInput').value);
+    // Step 1: One-Time Master Root Initialization
+    document.getElementById('masterRootSetupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (isMasterRootInitialized) return;
 
-      if (emailVal !== MASTER_ADMIN_EMAIL || contactVal !== MASTER_ADMIN_CONTACT) {
-        showToast(
-          '2FA Verification Failed',
-          'Email address or contact number does not match the exclusive Master Root Admin credentials.',
-          'error'
-        );
+      const adminName = document.getElementById('rootSetupName').value.trim();
+      const adminContact = document.getElementById('rootSetupContact').value.trim();
+      const adminTitle = document.getElementById('rootSetupTitle').value.trim();
+      const pass = document.getElementById('rootSetupPassword').value;
+      const confirmPass = document.getElementById('rootSetupConfirmPassword').value;
+
+      if (pass.length < 4) {
+        showToast('Weak Password', 'Please create a Master Root password with at least 4 characters.', 'error');
         return;
       }
 
-      pending2faOtp = String(Math.floor(100000 + Math.random() * 900000));
-      document.getElementById('simulatedOtpDisplay').textContent = pending2faOtp;
-      document.getElementById('master2faStep1').classList.add('hidden');
-      document.getElementById('master2faStep2').classList.remove('hidden');
-      showToast('2FA Code Sent', '6-digit verification code sent to bound Email & Contact Number.', 'info');
-    });
-
-    document.getElementById('confirmAdmin2faBtn').addEventListener('click', () => {
-      const enteredOtp = (document.getElementById('admin2faOtpInput').value || '').trim();
-      if (!pending2faOtp || enteredOtp !== pending2faOtp) {
-        showToast('Invalid 2FA OTP', 'The 6-digit verification code is incorrect. Please try again.', 'error');
+      if (pass !== confirmPass) {
+        showToast('Password Mismatch', 'Confirm password does not match your created password.', 'error');
         return;
       }
-
-      pending2faOtp = null;
-      document.getElementById('admin2faEmailInput').value = '';
-      document.getElementById('admin2faContactInput').value = '';
-      document.getElementById('admin2faOtpInput').value = '';
-      document.getElementById('master2faStep2').classList.add('hidden');
-      document.getElementById('master2faStep1').classList.remove('hidden');
 
       const rootMember = state.members.find((m) => m.isMasterRoot);
+      if (rootMember) {
+        rootMember.name = `${adminName} (${adminTitle})`;
+        rootMember.contact = adminContact;
+        rootMember.email = 'PROTECTED-ROOT';
+        rootMember.password = pass;
+      }
+
+      isMasterRootInitialized = true;
+      document.getElementById('masterRootSetupForm').reset();
+      syncMasterRootAuthCard();
+
       activeUser = rootMember;
       enterDashboard();
-      showToast('Master Root 2FA Verified', 'Email & Contact Number 2FA authenticated.', 'success');
+      showToast('Master Root Created', 'One-time Admin Root profile & password saved.', 'success');
     });
 
-    document.getElementById('resetAdmin2faBtn').addEventListener('click', () => {
-      pending2faOtp = null;
-      document.getElementById('admin2faOtpInput').value = '';
-      document.getElementById('master2faStep2').classList.add('hidden');
-      document.getElementById('master2faStep1').classList.remove('hidden');
+    // Step 2: Master Root Password Login
+    document.getElementById('masterRootLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const enteredPass = document.getElementById('masterRootPasswordInput').value;
+      const rootMember = state.members.find((m) => m.isMasterRoot);
+
+      if (!rootMember || enteredPass !== rootMember.password) {
+        showToast('Invalid Root Password', 'The Master Root password entered is incorrect.', 'error');
+        return;
+      }
+
+      document.getElementById('masterRootPasswordInput').value = '';
+      activeUser = rootMember;
+      enterDashboard();
+      showToast('Master Root Unlocked', `Welcome back, ${rootMember.name}.`, 'success');
     });
 
     // Member Login Form
@@ -1308,7 +1366,20 @@
       const errBox = document.getElementById('memberLoginError');
 
       if (uname === 'root') {
-        errBox.textContent = 'Master Root (@root) requires 2-Factor Authentication (Email + Contact Number) in the Admin Exclusive panel below.';
+        if (!isMasterRootInitialized) {
+          errBox.textContent = 'Complete the One-Time Master Root Setup in the Admin panel below first.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        const rootMember = state.members.find((m) => m.isMasterRoot);
+        if (rootMember && rootMember.password === pass) {
+          errBox.classList.add('hidden');
+          activeUser = rootMember;
+          enterDashboard();
+          showToast('Master Root Unlocked', `Welcome back, ${rootMember.name}.`, 'success');
+          return;
+        }
+        errBox.textContent = 'Invalid Master Root password.';
         errBox.classList.remove('hidden');
         return;
       }
@@ -1439,6 +1510,7 @@
       document.getElementById('dashboardView').classList.add('hidden');
       document.getElementById('authView').classList.remove('hidden');
       renderPublicComplanAndQr();
+      syncMasterRootAuthCard();
       showToast('Logged Out', 'Returned to Net 168 Techcom Member & Pre-Registration Portal.', 'info');
     });
 
@@ -2125,14 +2197,27 @@
     // Admin: Reset Everything to Zero State
     document.getElementById('adminResetZeroBtn').addEventListener('click', () => {
       if (!activeUser || !activeUser.isMasterRoot) return;
+      const savedRootProfile = {
+        name: activeUser.name,
+        contact: activeUser.contact,
+        password: activeUser.password
+      };
       state = createInitialZeroState();
-      activeUser = state.members[0];
+      const freshRoot = state.members[0];
+      if (isMasterRootInitialized) {
+        freshRoot.name = savedRootProfile.name;
+        freshRoot.contact = savedRootProfile.contact;
+        freshRoot.email = 'PROTECTED-ROOT';
+        freshRoot.password = savedRootProfile.password;
+      }
+      activeUser = freshRoot;
       syncDashboard();
       showToast('Zero-State Reset Complete', 'All balances wiped to ₱0.00 and downline tree reset to 0.', 'success');
     });
 
     // Boot Application
     renderPublicComplanAndQr();
+    syncMasterRootAuthCard();
   </script>
 </body>
 </html>
