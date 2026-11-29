@@ -162,18 +162,18 @@ const ADMIN_DOMAINS = ['net168admin.com', '://net168admin.com', 'net168techvip.c
         console.error('Config read error:', error.message);
         return null;
       }
-      return data;
-    }
-
-    async function getSessionAndAdminStatus() {
+          async function getSessionAndAdminStatus() {
+      const { data, error } = await sb.auth.getSession();
+      if (error || !data?.session) {
+        return { session: null, isAdmin: false };
+      }
+      const session = data.session;
       const role = session?.user?.app_metadata?.role || session?.user?.user_metadata?.role;
-const email = session?.user?.email?.toLowerCase();
-const isAdmin = Boolean(session && (role === 'admin' || email === 'mikestar2977@gmail.com'));
+      const email = session?.user?.email?.toLowerCase();
+      const isAdmin = Boolean(session && (role === 'admin' || email === 'mikestar2977@gmail.com'));
       return { session, isAdmin };
     }
-
-    function renderNotice(title, message) {
-      appEl.innerHTML = `
+`
         <h1>${escapeHtml(title)}</h1>
         <div class="notice">${escapeHtml(message)}</div>
         <button class="secondary" onclick="location.reload()">Refresh</button>
