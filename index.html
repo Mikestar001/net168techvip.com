@@ -959,11 +959,11 @@
      * ============================================================================
      */
 
-    function renderDashboard() {
-      currentUser = appState.users.find(u => u.id === currentUser.id);
+        function renderDashboard() {
+      const currentUser = (appState.users || []).find(u => u?.id === appState.currentUser?.id);
       if (!currentUser) {
-        render();
-        return;
+        appState.currentUser = null;
+        return renderAuthScreen();
       }
 
       const isAdmin = currentUser.role === 'admin';
@@ -2767,15 +2767,17 @@
         return;
       }
 
-            const savedSessionId = localStorage.getItem('net168_session_id');
-      if (savedSessionId && !appState.currentUser) {
-        appState.currentUser = appState.users.find(u => u.id === savedSessionId) || null;
-      }
+       const savedSessionId = localStorage.getItem('net168_session_id');
+   if (savedSessionId && (!appState.currentUser || !appState.currentUser.id)) {
+     appState.currentUser = (appState.users || []).find(u => u && u.id === savedSessionId) || null;
+   }
 
-      if (!appState.currentUser) {
-        root.innerHTML = renderAuthScreen();
-      } else {
-        root.innerHTML = renderDashboard();
+   if (!appState.currentUser || !appState.currentUser.id) {
+     root.innerHTML = renderAuthScreen();
+   } else {
+     root.innerHTML = renderDashboard();
+   }
+
       }
     }
 
