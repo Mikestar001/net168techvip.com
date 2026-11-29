@@ -244,7 +244,7 @@
     let currentUser = null;
     let activeTab = 'overview'; // 'overview' | 'genealogy' | 'vault' | 'encashment' | 'admin'
     let authView = 'login'; // 'login' | 'register'
-    let currentUser = '';
+   
 
     async function saveState(stateObj = appState) {
       const cleanCopy = JSON.parse(JSON.stringify(stateObj));
