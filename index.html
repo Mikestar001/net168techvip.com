@@ -2772,7 +2772,7 @@
         return;
       }
 
-      if (!currentUser) {
+      if (!appState.currentUser) {
         root.innerHTML = renderAuthScreen();
       } else {
         root.innerHTML = renderDashboard();
