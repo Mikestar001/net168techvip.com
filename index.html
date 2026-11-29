@@ -1,408 +1,2138 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NET 168 TECHCOM</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>NET 168 TECHCOM | Complan, Member Portal & Master Root Governance</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#030712',
+              panel: '#0b1120',
+              border: '#1e293b',
+              cyan: '#06b6d4',
+              emerald: '#10b981',
+              amber: '#f59e0b'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #070d19;
-      --card: #0e1729;
-      --border: #1e2d4a;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --success: #22c55e;
-      --warn: #f59e0b;
+    /* High-Tech Cyber Grid & Glassmorphism Utilities */
+    .tech-grid-bg {
+      background-color: #030712;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.10), transparent 35%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .container {
-      width: 100%;
-      max-width: 540px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 14px;
-      margin-bottom: 20px;
-    }
-    .brand {
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      font-size: 1.05rem;
-    }
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-    h1 {
-      font-size: 1.35rem;
-      margin: 0 0 8px;
-    }
-    p {
-      color: var(--muted);
-      margin: 0 0 16px;
-      line-height: 1.5;
-      font-size: 0.94rem;
-    }
-    .field {
-      margin-bottom: 14px;
-    }
-    label {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #070d19;
-      color: var(--text);
-      font-size: 0.95rem;
-    }
-    input[readonly] {
-      opacity: 0.8;
-      background: #0a1222;
-    }
-    button {
-      width: 100%;
-      padding: 12px 14px;
-      border: 0;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #04101d;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    button.secondary {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-      margin-top: 10px;
-    }
-    .notice {
-      padding: 12px 14px;
-      border-radius: 8px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fde68a;
-      font-size: 0.9rem;
-      margin-bottom: 14px;
-    }
-    .status {
-      margin-top: 12px;
-      font-size: 0.88rem;
-      color: var(--accent);
-      min-height: 20px;
+    .glass-card {
+      background: rgba(11, 17, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <div class="header">
-      <div class="brand">NET 168 TECHCOM</div>
-      <div class="badge" id="domain-badge">PRODUCTION</div>
+<body class="tech-grid-bg text-slate-100 font-sans antialiased min-h-screen selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: PUBLIC PORTAL (MEMBER LOGIN, PRE-REGISTRATION & MASTER ROOT)  -->
+  <!-- ===================================================================== -->
+  <section id="authView" class="min-h-screen flex flex-col justify-between py-6 px-4 sm:px-6 lg:px-8">
+    <!-- Top Status Bar -->
+    <header class="max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 font-black text-base shadow-lg shadow-cyan-500/25">
+          168
+        </div>
+        <div>
+          <div class="text-base sm:text-lg font-extrabold tracking-tight text-white">
+            NET <span class="text-cyan-400">168</span> TECHCOM
+          </div>
+          <div class="text-[11px] font-mono text-slate-400">Exclusive Distributor &amp; Digital Complan Network</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">
+          Entry Package: ₱168.00
+        </span>
+        <span class="px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+          Exclusive Affiliated Business Distributor
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Auth & Registration Grid -->
+    <main class="max-w-7xl w-full mx-auto my-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- LEFT COLUMN: MEMBER LOGIN + MASTER ROOT DEVICE LOCK (5 COLS) -->
+      <div class="lg:col-span-5 space-y-5">
+        
+        <!-- Member / Distributor Login Card -->
+        <div class="glass-card rounded-2xl p-6 sm:p-7">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400">Distributor Access</span>
+              <h2 class="text-xl font-bold text-white mt-0.5">Member Dashboard Login</h2>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+            </div>
+          </div>
+
+          <form id="memberLoginForm" class="space-y-3.5">
+            <div>
+              <label for="loginUsername" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Username</label>
+              <input
+                id="loginUsername"
+                type="text"
+                required
+                placeholder="Enter your registered username"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition"
+              />
+            </div>
+
+            <div>
+              <label for="loginPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Password</label>
+              <input
+                id="loginPassword"
+                type="password"
+                required
+                placeholder="••••••••"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition font-mono"
+              />
+            </div>
+
+            <div id="memberLoginError" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-300"></div>
+
+            <button
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 transition cursor-pointer"
+            >
+              Sign In to Member Dashboard &rarr;
+            </button>
+          </form>
+
+          <!-- Quick Switcher for Registered Accounts in Demo -->
+          <div id="quickMemberLoginList" class="mt-4 pt-4 border-t border-slate-800/80 hidden">
+            <div class="text-[11px] font-mono uppercase text-slate-400 mb-2">Registered Accounts (Quick Login):</div>
+            <div id="quickMemberButtons" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Master Root Exclusive Admin Device Lock Card -->
+        <div class="glass-card rounded-2xl p-6 border-amber-500/30">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              MASTER ROOT &bull; 2FA ADMIN EXCLUSIVE
+            </span>
+            <span class="text-[11px] font-mono text-emerald-400">ROOT-001</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed mb-3.5">
+            Master Root (<span class="font-mono text-slate-200">@root</span>) is exclusive to the Admin Account and requires <strong class="text-cyan-300">2-Factor Authentication (Email + Contact Number OTP)</strong>.
+          </p>
+
+          <!-- Step 1: Factor 1 (Email + Contact Number Verification) -->
+          <div id="master2faStep1" class="space-y-2.5">
+            <div>
+              <label for="admin2faEmailInput" class="sr-only">Admin Email Address</label>
+              <input
+                id="admin2faEmailInput"
+                type="password"
+                placeholder="Factor 1: Enter Admin Email Address..."
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-500"
+              />
+            </div>
+            <div>
+              <label for="admin2faContactInput" class="sr-only">Admin Contact Number</label>
+              <input
+                id="admin2faContactInput"
+                type="password"
+                placeholder="Factor 2: Enter Admin Contact Number..."
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-500"
+              />
+            </div>
+            <button
+              type="button"
+              id="requestAdmin2faBtn"
+              class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-md transition cursor-pointer"
+            >
+              Verify Email &amp; Contact &rarr; Send 2FA OTP
+            </button>
+          </div>
+
+          <!-- Step 2: 6-Digit Dual-Channel OTP Verification -->
+          <div id="master2faStep2" class="hidden space-y-2.5 pt-2 border-t border-slate-800/80">
+            <div class="rounded-xl bg-cyan-500/10 border border-cyan-500/30 p-2.5 text-[11px] text-cyan-200">
+              <div class="font-bold">2FA Security Code Dispatched</div>
+              <div class="text-slate-300 mt-0.5">
+                Verification code sent to your bound Email &amp; Contact Number.
+                <span class="block font-mono text-amber-300 mt-1">Simulated OTP: <strong id="simulatedOtpDisplay"></strong></span>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <input
+                id="admin2faOtpInput"
+                type="text"
+                maxlength="6"
+                placeholder="6-digit OTP"
+                class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono tracking-widest text-center text-white focus:outline-none focus:border-emerald-500"
+              />
+              <button
+                type="button"
+                id="confirmAdmin2faBtn"
+                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer"
+              >
+                Unlock Root
+              </button>
+            </div>
+            <button
+              type="button"
+              id="resetAdmin2faBtn"
+              class="text-[11px] text-slate-400 hover:text-slate-200 underline cursor-pointer"
+            >
+              &larr; Back to Email &amp; Contact Verification
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: PRE-REGISTRATION & PAYMENT QR PORTAL (7 COLS) -->
+      <div class="lg:col-span-7 glass-card rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400">New Member &amp; Prospect Onboarding</span>
+            <h2 class="text-xl font-bold text-white mt-0.5">Register Account (₱168.00 Package)</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl text-xs font-mono bg-amber-500/10 text-amber-300 border border-amber-500/25">
+            Pre-Reg Allowed &bull; Encashment Hold Until Paid
+          </span>
+        </div>
+
+        <!-- Complan Highlights Strip -->
+        <div id="publicComplanSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-4"></div>
+
+        <!-- Registration Form + Payment Mode QR -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 mt-4">
+          <form id="registerForm" class="md:col-span-7 space-y-3">
+            <div>
+              <label for="regSponsor" class="block text-xs font-semibold text-slate-300 mb-1">Sponsor Username (Upline)</label>
+              <input
+                id="regSponsor"
+                type="text"
+                required
+                value="root"
+                placeholder="Sponsor username (e.g., root)"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-cyan-300 focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+
+            <div>
+              <label for="regName" class="block text-xs font-semibold text-slate-300 mb-1">Full Name *</label>
+              <input
+                id="regName"
+                type="text"
+                required
+                placeholder="Juan Dela Cruz"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="regEmail" class="block text-xs font-semibold text-slate-300 mb-1">Email Address *</label>
+                <input
+                  id="regEmail"
+                  type="email"
+                  required
+                  placeholder="juan@email.com"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div>
+                <label for="regContact" class="block text-xs font-semibold text-slate-300 mb-1">Contact Number *</label>
+                <input
+                  id="regContact"
+                  type="tel"
+                  required
+                  placeholder="0917-123-4567"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="regUsername" class="block text-xs font-semibold text-slate-300 mb-1">Desired Username *</label>
+                <input
+                  id="regUsername"
+                  type="text"
+                  required
+                  placeholder="juandc168"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div>
+                <label for="regPassword" class="block text-xs font-semibold text-slate-300 mb-1">Desired Password *</label>
+                <input
+                  id="regPassword"
+                  type="password"
+                  required
+                  placeholder="Create password"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="regRefNumber" class="block text-xs font-semibold text-slate-300 mb-1">
+                Online Payment Reference Number <span class="text-slate-500 font-normal">(Optional for Pre-Registration)</span>
+              </label>
+              <input
+                id="regRefNumber"
+                type="text"
+                placeholder="e.g., GCash / Maya Ref # (Leave blank for Pre-Reg)"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-emerald-300 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-2.5 text-[11px] text-slate-400">
+              Upon registration, you become an <strong class="text-cyan-300">Exclusive Distributor of Affiliated Business</strong>. Unpaid pre-registrations can recruit prospects, while encashment stays <strong class="text-amber-300">ON HOLD</strong> until activated via Paid or Free Slot code.
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+            >
+              Submit Registration / Pre-Registration &rarr;
+            </button>
+          </form>
+
+          <!-- Official Mode of Payment & QR Code Box -->
+          <div class="md:col-span-5 rounded-2xl bg-slate-950/90 border border-slate-800 p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase font-bold text-cyan-400">Official Payment QR</span>
+                <span class="text-[11px] font-mono text-slate-400">₱168.00</span>
+              </div>
+
+              <label for="publicPaymentSelect" class="sr-only">Select Payment Channel</label>
+              <select
+                id="publicPaymentSelect"
+                class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-white mb-3 focus:outline-none focus:border-cyan-500"
+              ></select>
+
+              <div id="publicPaymentQrCard" class="rounded-xl bg-slate-900 border border-slate-800 p-3 text-center space-y-2"></div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
+              Scan the QR code to pay <strong class="text-white">₱168.00</strong> online, then enter your transaction reference number or send proof to Admin/Sponsor for activation code release.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="max-w-7xl w-full mx-auto pt-4 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span>NET 168 TECHCOM &bull; Zero-State Clean Initialization (₱0.00 Master Root)</span>
+      <span class="font-mono">Tuesday Encashment Window: 1:00 AM – 11:00 PM PHT</span>
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: MEMBER & ADMIN WORKSPACE DASHBOARD                            -->
+  <!-- ===================================================================== -->
+  <section id="dashboardView" class="hidden min-h-screen flex flex-col">
+    
+    <!-- Top Sticky Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        
+        <!-- Brand + Role Badge -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 font-black text-sm">
+            168
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm sm:text-base font-extrabold text-white tracking-tight">NET 168 TECHCOM</span>
+              <span id="headerAccountBadge" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase"></span>
+            </div>
+            <div id="headerSubInfo" class="text-[11px] font-mono text-slate-400"></div>
+          </div>
+        </div>
+
+        <!-- Right Controls: Tuesday Encashment Simulator + Sign Out -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            id="toggleTuesdayWindowBtn"
+            title="Click to simulate Tuesday 1:00 AM - 11:00 PM vs Non-Tuesday schedule"
+            class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-500/50 text-xs transition cursor-pointer"
+          >
+            <span id="tuesdayDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="text-slate-300">Tue 1AM–11PM:</span>
+            <span id="tuesdayStatusText" class="font-mono font-bold text-emerald-400">OPEN</span>
+          </button>
+
+          <button
+            type="button"
+            id="logoutBtn"
+            class="px-3.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition cursor-pointer"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto border-t border-slate-800/70">
+        <button data-tab="overview" class="dash-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-cyan-400 text-cyan-400 whitespace-nowrap cursor-pointer">
+          Wallet &amp; Encashment
+        </button>
+        <button data-tab="genealogy" class="dash-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer">
+          Downline Genealogy Tree (10 Levels)
+        </button>
+        <button data-tab="codevault" class="dash-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer">
+          Code Vault (Encode / Transfer)
+        </button>
+        <button data-tab="prereg" class="dash-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer">
+          Pre-Registration Link &amp; Prospect
+        </button>
+        <button id="adminNavTabBtn" data-tab="admin" class="hidden dash-tab px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-amber-400 hover:text-amber-300 whitespace-nowrap cursor-pointer">
+          ⚡ Master Root Admin Controls
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Body -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- Exclusive Distributor & Account Status Strip -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-300 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-bold text-white" id="bannerMemberName"></span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                EXCLUSIVE DISTRIBUTOR OF AFFILIATED BUSINESS
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5" id="bannerAccountStatusDesc"></p>
+          </div>
+        </div>
+
+        <div id="bannerActivationAction" class="shrink-0"></div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 1: WALLET, COMPLAN BREAKDOWN & TUESDAY ENCASHMENT             -->
+      <!-- ================================================================= -->
+      <div id="panel-overview" class="dash-panel space-y-6">
+        <!-- 4 KPI Wallet Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-card rounded-2xl p-5">
+            <div class="text-xs font-medium text-slate-400">Available Wallet Balance</div>
+            <div id="kpiAvailableWallet" class="text-2xl sm:text-3xl font-black font-mono text-cyan-400 mt-1">₱0.00</div>
+            <div id="kpiWalletHoldTag" class="text-[11px] font-mono mt-1.5"></div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <div class="text-xs font-medium text-slate-400">Direct Referral Income (Lvl 1)</div>
+            <div id="kpiDirectIncome" class="text-2xl font-extrabold font-mono text-emerald-400 mt-1">₱0.00</div>
+            <div id="kpiDirectRateLabel" class="text-[11px] text-slate-400 mt-1.5">₱50.00 per Paid Direct</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <div class="text-xs font-medium text-slate-400">Leadership Bonus (Lvl 2 Only)</div>
+            <div id="kpiLeadershipIncome" class="text-2xl font-extrabold font-mono text-amber-400 mt-1">₱0.00</div>
+            <div id="kpiLeadershipRateLabel" class="text-[11px] text-slate-400 mt-1.5">₱20.00 Indirect Referral</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <div class="text-xs font-medium text-slate-400">Unilevel Rebates (Lvl 3–10)</div>
+            <div id="kpiUnilevelIncome" class="text-2xl font-extrabold font-mono text-purple-400 mt-1">₱0.00</div>
+            <div id="kpiUnilevelRateLabel" class="text-[11px] text-slate-400 mt-1.5">₱40.00 ÷ 8 = ₱5.00 / level</div>
+          </div>
+        </div>
+
+        <!-- Encashment Request Box + Earnings Ledger -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Tuesday Encashment Terminal (5 Cols) -->
+          <div class="lg:col-span-5 glass-card rounded-2xl p-6 space-y-4">
+            <div class="border-b border-slate-800 pb-3">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400">Payout Terminal</span>
+              <h3 class="text-base font-bold text-white mt-0.5">Tuesday Encashment Request</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Accessible every Tuesday from <strong class="text-slate-200">1:00 AM till 11:00 PM</strong>.</p>
+            </div>
+
+            <!-- Hold Warning for Pre-Registration / Unpaid Accounts -->
+            <div id="encashmentHoldAlert" class="hidden rounded-xl bg-amber-500/15 border border-amber-500/40 p-3.5 text-xs text-amber-200 space-y-1">
+              <div class="font-bold">🔒 Available Wallet Encashment ON HOLD</div>
+              <p class="text-[11px] text-amber-200/90 leading-relaxed">
+                Your account is currently <strong>UNPAID / PRE-REGISTRATION</strong>. You can continue encoding prospects and earning rebates, but encashment is held until your ₱168.00 registration account is paid and activated.
+              </p>
+            </div>
+
+            <form id="encashmentForm" class="space-y-3.5">
+              <div>
+                <label for="encashAmount" class="block text-xs font-semibold text-slate-300 mb-1">Amount to Encash (PHP ₱)</label>
+                <input
+                  id="encashAmount"
+                  type="number"
+                  min="50"
+                  step="1"
+                  required
+                  placeholder="Enter amount (Min ₱50)"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm font-mono text-white focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+
+              <div>
+                <label for="encashChannel" class="block text-xs font-semibold text-slate-300 mb-1">Receiving Mode of Payment</label>
+                <select
+                  id="encashChannel"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-cyan-500"
+                ></select>
+              </div>
+
+              <div>
+                <label for="encashAccountDetails" class="block text-xs font-semibold text-slate-300 mb-1">Account Name &amp; Number</label>
+                <input
+                  id="encashAccountDetails"
+                  type="text"
+                  required
+                  placeholder="e.g., Juan Dela Cruz - 09171234567"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                id="submitEncashBtn"
+                class="w-full py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 transition cursor-pointer"
+              >
+                Request Encashment
+              </button>
+            </form>
+          </div>
+
+          <!-- Right: Complan Rebate History & Encashment Logs (7 Cols) -->
+          <div class="lg:col-span-7 glass-card rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-white">Wallet Ledger &amp; Complan Rebate Logs</h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Real-time Direct Referral, Level 2 Leadership Bonus, and Level 3–10 Unilevel credits.</p>
+                </div>
+              </div>
+              <div id="memberLedgerList" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 2: MEMBERS DOWNLINE GENEALOGY TREE (10 LEVELS)                -->
+      <!-- ================================================================= -->
+      <div id="panel-genealogy" class="dash-panel hidden space-y-6">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">Downline Genealogy Tree (10-Level Unilevel Structure)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Level 1: Direct Referral (<span id="treeRateL1" class="text-emerald-400 font-mono">₱50</span>) &bull;
+                Level 2: Leadership Bonus (<span id="treeRateL2" class="text-amber-400 font-mono">₱20</span>) &bull;
+                Levels 3–10: Unilevel (<span id="treeRateL3" class="text-purple-400 font-mono">₱5/lvl</span>)
+              </p>
+            </div>
+            <div class="text-xs font-mono text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 px-3 py-1.5 rounded-xl">
+              Total Downlines: <span id="treeTotalCount" class="font-bold">0</span>
+            </div>
+          </div>
+
+          <div id="genealogyTreeContainer" class="mt-5 space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: CODE VAULT (ENCODE & TRANSFER ACTIVATION CODES)            -->
+      <!-- ================================================================= -->
+      <div id="panel-codevault" class="dash-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Left: Encode Code or Transfer Code (5 Cols) -->
+          <div class="lg:col-span-5 space-y-5">
+            <!-- Encode / Activate Account with Code -->
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="border-b border-slate-800 pb-3">
+                <span class="text-[11px] font-mono uppercase text-emerald-400">Account Activation</span>
+                <h3 class="text-base font-bold text-white mt-0.5">Encode Activation Code</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Activate your own pre-registration account or encode for a downline prospect.</p>
+              </div>
+
+              <form id="encodeCodeForm" class="space-y-3">
+                <div>
+                  <label for="encodeTargetUsername" class="block text-xs font-semibold text-slate-300 mb-1">Target Account Username</label>
+                  <input
+                    id="encodeTargetUsername"
+                    type="text"
+                    required
+                    placeholder="Enter username to activate"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label for="encodePinInput" class="block text-xs font-semibold text-slate-300 mb-1">Activation Code PIN</label>
+                  <input
+                    id="encodePinInput"
+                    type="text"
+                    required
+                    placeholder="e.g., N168-PAID-XXXX or N168-FREE-XXXX"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono uppercase text-cyan-300 focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm cursor-pointer"
+                >
+                  Encode &amp; Activate Account
+                </button>
+              </form>
+            </div>
+
+            <!-- Transfer Code to Another Member -->
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="border-b border-slate-800 pb-3">
+                <span class="text-[11px] font-mono uppercase text-cyan-400">Peer-to-Peer Vault</span>
+                <h3 class="text-base font-bold text-white mt-0.5">Transfer Code to Member</h3>
+              </div>
+
+              <form id="transferCodeForm" class="space-y-3">
+                <div>
+                  <label for="transferCodeSelect" class="block text-xs font-semibold text-slate-300 mb-1">Select Available Code in Vault</label>
+                  <select
+                    id="transferCodeSelect"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-cyan-500"
+                  ></select>
+                </div>
+                <div>
+                  <label for="transferRecipientUsername" class="block text-xs font-semibold text-slate-300 mb-1">Recipient Username</label>
+                  <input
+                    id="transferRecipientUsername"
+                    type="text"
+                    required
+                    placeholder="e.g., juandc168"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-cyan-500"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  class="w-full py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm cursor-pointer"
+                >
+                  Transfer Code Now
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right: Member's Code Vault Inventory Table (7 Cols) -->
+          <div class="lg:col-span-7 glass-card rounded-2xl p-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-white">My Code Vault Inventory</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Paid Slots (₱168.00 value — triggers full rebates) &amp; Free Slots.</p>
+              </div>
+              <span id="vaultCodeCountBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-900 text-cyan-300 border border-slate-700">0 Codes</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 bg-slate-950/60 font-mono uppercase text-[11px] text-slate-400">
+                    <th class="py-3 px-3">Code PIN</th>
+                    <th class="py-3 px-3">Slot Type</th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3 text-right">Quick Action</th>
+                  </tr>
+                </thead>
+                <tbody id="codeVaultTableBody" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 4: PRE-REGISTRATION LINK & DIRECT PROSPECT ENCODING           -->
+      <!-- ================================================================= -->
+      <div id="panel-prereg" class="dash-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Left: Referral / Pre-Registration Link Share Box (5 Cols) -->
+          <div class="lg:col-span-5 glass-card rounded-2xl p-6 space-y-4">
+            <div class="border-b border-slate-800 pb-3">
+              <span class="text-[11px] font-mono uppercase text-cyan-400">Duplication &amp; Prospect Funnel</span>
+              <h3 class="text-base font-bold text-white mt-0.5">Your Pre-Registration Referral Link</h3>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Both <strong>Paid</strong> and <strong>Pre-Registration (Unpaid)</strong> members can share this link or encode prospects directly below.
+              </p>
+            </div>
+
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
+              <div class="text-[11px] font-mono text-slate-400">Personal Invite URL:</div>
+              <div id="memberReferralLinkText" class="text-xs font-mono text-cyan-300 break-all bg-slate-900 p-2.5 rounded-lg border border-slate-800"></div>
+              <button
+                type="button"
+                id="copyMemberRefLinkBtn"
+                class="w-full py-2 px-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition cursor-pointer"
+              >
+                Copy Pre-Registration Link
+              </button>
+            </div>
+
+            <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 p-3.5 text-xs text-amber-200 space-y-1">
+              <div class="font-bold">How Pre-Registration Works:</div>
+              <ul class="list-disc pl-4 text-[11px] text-amber-100/90 space-y-1">
+                <li>Pre-registered members get immediate dashboard access and can encode their own prospects.</li>
+                <li>Available wallet earnings are <strong>held from encashment</strong> until the ₱168.00 account is paid &amp; activated.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Right: Encode Prospect Directly from Dashboard (7 Cols) -->
+          <div class="lg:col-span-7 glass-card rounded-2xl p-6">
+            <div class="border-b border-slate-800 pb-3 mb-4">
+              <h3 class="text-base font-bold text-white">Encode Prospect Under Your Account</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Register a new direct prospect into your Level 1 downline immediately.</p>
+            </div>
+
+            <form id="dashboardEncodeProspectForm" class="space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="prospName" class="block text-xs font-semibold text-slate-300 mb-1">Prospect Full Name *</label>
+                  <input id="prospName" type="text" required placeholder="Maria Clara" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-cyan-500" />
+                </div>
+                <div>
+                  <label for="prospEmail" class="block text-xs font-semibold text-slate-300 mb-1">Prospect Email *</label>
+                  <input id="prospEmail" type="email" required placeholder="maria@email.com" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-cyan-500" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="prospContact" class="block text-xs font-semibold text-slate-300 mb-1">Contact Number *</label>
+                  <input id="prospContact" type="tel" required placeholder="0918-555-0199" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-cyan-500" />
+                </div>
+                <div>
+                  <label for="prospUsername" class="block text-xs font-semibold text-slate-300 mb-1">Desired Username *</label>
+                  <input id="prospUsername" type="text" required placeholder="mariac168" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-cyan-500" />
+                </div>
+                <div>
+                  <label for="prospPassword" class="block text-xs font-semibold text-slate-300 mb-1">Desired Password *</label>
+                  <input id="prospPassword" type="password" required placeholder="Password" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-cyan-500" />
+                </div>
+              </div>
+
+              <div>
+                <label for="prospRefNum" class="block text-xs font-semibold text-slate-300 mb-1">Optional Online Payment Reference Number</label>
+                <input id="prospRefNum" type="text" placeholder="Optional GCash / Maya Ref # (Leave empty for Pre-Registration)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-500" />
+              </div>
+
+              <button
+                type="submit"
+                class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+              >
+                Encode Prospect as Pre-Registration Node &rarr;
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 5: MASTER ROOT ADMIN CONTROLS (EXCLUSIVE TO ADMIN DEVICE)     -->
+      <!-- ================================================================= -->
+      <div id="panel-admin" class="dash-panel hidden space-y-6">
+        
+        <!-- Master Root Security Header -->
+        <div class="glass-card rounded-2xl p-5 border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                MASTER ROOT ADMIN CONSOLE &bull; ROOT-001
+              </span>
+              <span class="text-xs font-mono text-emerald-400">2FA Verified (Email &amp; Contact Protected)</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              Generate Paid/Free codes, activate pre-registrations, edit member names/passwords, configure Complan rebates, and update GCash/Maya QR codes.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="adminResetZeroBtn"
+            class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold shrink-0 cursor-pointer"
+          >
+            Reset System to Zero (₱0.00 / 0 Downlines)
+          </button>
+        </div>
+
+        <!-- Admin Grid 1: Code Generator + Complan Rebate Editor + Payment QR Editor -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- 1. Generate Paid Slot / Free Slot Code -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="border-b border-slate-800 pb-2.5">
+              <span class="text-[10px] font-mono uppercase text-emerald-400">Code Factory</span>
+              <h3 class="text-sm font-bold text-white">Generate Paid / Free Slot Codes</h3>
+            </div>
+
+            <form id="adminGenerateCodeForm" class="space-y-3">
+              <div>
+                <label for="genCodeType" class="block text-xs font-semibold text-slate-300 mb-1">Slot Code Type</label>
+                <select id="genCodeType" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                  <option value="PAID">PAID SLOT CODE (₱168 — Full Complan Rebates)</option>
+                  <option value="FREE">FREE SLOT CODE (Promo / Leadership Slot)</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="genCodeQty" class="block text-xs font-semibold text-slate-300 mb-1">Quantity</label>
+                  <input id="genCodeQty" type="number" min="1" max="50" value="5" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white" />
+                </div>
+                <div>
+                  <label for="genCodeOwner" class="block text-xs font-semibold text-slate-300 mb-1">Assign to Username</label>
+                  <input id="genCodeOwner" type="text" value="root" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-cyan-300" />
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer">
+                Generate Codes into Vault
+              </button>
+            </form>
+          </div>
+
+          <!-- 2. Edit Complan Rebate Amounts (Direct, Leadership, Unilevel) -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="border-b border-slate-800 pb-2.5">
+              <span class="text-[10px] font-mono uppercase text-cyan-400">Complan Engine Settings</span>
+              <h3 class="text-sm font-bold text-white">Edit Rebate &amp; Bonus Amounts</h3>
+            </div>
+
+            <form id="adminComplanConfigForm" class="space-y-3">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="cfgRegAmount" class="block text-[11px] font-semibold text-slate-300 mb-1">Registration (₱)</label>
+                  <input id="cfgRegAmount" type="number" step="0.01" min="1" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white" />
+                </div>
+                <div>
+                  <label for="cfgDirectBonus" class="block text-[11px] font-semibold text-slate-300 mb-1">Direct Referral Lvl 1 (₱)</label>
+                  <input id="cfgDirectBonus" type="number" step="0.01" min="0" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-emerald-300" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="cfgLeadershipBonus" class="block text-[11px] font-semibold text-slate-300 mb-1">Leadership Lvl 2 (₱)</label>
+                  <input id="cfgLeadershipBonus" type="number" step="0.01" min="0" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-amber-300" />
+                </div>
+                <div>
+                  <label for="cfgUnilevelPool" class="block text-[11px] font-semibold text-slate-300 mb-1">Unilevel Lvl 3–10 Pool (₱)</label>
+                  <input id="cfgUnilevelPool" type="number" step="0.01" min="0" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-purple-300" />
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-400">Unilevel pool divides equally across 8 levels (3rd to 10th level).</p>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs cursor-pointer">
+                Save Complan Rates
+              </button>
+            </form>
+          </div>
+
+          <!-- 3. Edit Mode of Payment & QR Code -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="border-b border-slate-800 pb-2.5">
+              <span class="text-[10px] font-mono uppercase text-amber-400">Payment Gateway Config</span>
+              <h3 class="text-sm font-bold text-white">Edit Mode of Payment &amp; QR</h3>
+            </div>
+
+            <form id="adminPaymentQrForm" class="space-y-2.5">
+              <div>
+                <label for="adminPayMethodSelect" class="block text-[11px] font-semibold text-slate-300 mb-1">Payment Channel</label>
+                <select id="adminPayMethodSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="adminPayAccountName" class="block text-[11px] font-semibold text-slate-300 mb-1">Account Name</label>
+                  <input id="adminPayAccountName" type="text" required class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white" />
+                </div>
+                <div>
+                  <label for="adminPayAccountNumber" class="block text-[11px] font-semibold text-slate-300 mb-1">Account Number</label>
+                  <input id="adminPayAccountNumber" type="text" required class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white" />
+                </div>
+              </div>
+              <div>
+                <label for="adminPayQrText" class="block text-[11px] font-semibold text-slate-300 mb-1">QR Payload / Custom QR Label</label>
+                <input id="adminPayQrText" type="text" required placeholder="e.g., GCASH-NET168-09171680168" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-cyan-300" />
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer">
+                Update Payment Mode &amp; QR
+              </button>
+            </form>
+          </div>
+
+        </div>
+
+        <!-- Admin Grid 2: Member Directory, Pre-Reg Activation & Detail Editor -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Member Management, Pre-Registration Activation &amp; Credential Editor</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Activate Pre-Registration accounts into Paid Slot or Free Slot, or edit Member Name &amp; Password.</p>
+            </div>
+            <input
+              id="adminMemberSearch"
+              type="text"
+              placeholder="Search name, username, ref #..."
+              class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white w-full sm:w-64 focus:outline-none focus:border-cyan-500"
+            />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-950/70 font-mono uppercase text-[11px] text-slate-400">
+                  <th class="py-3.5 px-4">Member / Username</th>
+                  <th class="py-3.5 px-4">Sponsor &amp; Ref #</th>
+                  <th class="py-3.5 px-4">Account Status</th>
+                  <th class="py-3.5 px-4 text-right">Available Wallet</th>
+                  <th class="py-3.5 px-4 text-right">Admin Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminMembersTableBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Grid 3: Encashment Payout Requests Queue -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="border-b border-slate-800 pb-3 mb-4 flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-white">Tuesday Encashment Requests</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Approve and release verified distributor payouts.</p>
+            </div>
+            <span id="adminEncashCountBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-900 text-cyan-300 border border-slate-700">0 Requests</span>
+          </div>
+          <div id="adminEncashList" class="space-y-2.5"></div>
+        </div>
+
+      </div>
+
+    </main>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ADMIN EDIT MEMBER DETAILS (NAME & PASSWORD)                    -->
+  <!-- ===================================================================== -->
+  <div id="editMemberModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-start justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[11px] font-mono uppercase text-cyan-400">Admin Member Editor</span>
+          <h3 class="text-base font-bold text-white mt-0.5">Edit Member Name &amp; Password</h3>
+          <p id="editMemberTargetLabel" class="text-xs font-mono text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" id="closeEditMemberModalBtn" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <form id="editMemberForm" class="space-y-3.5">
+        <div>
+          <label for="editMemberNameInput" class="block text-xs font-semibold text-slate-300 mb-1">Full Name</label>
+          <input id="editMemberNameInput" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white" />
+        </div>
+        <div>
+          <label for="editMemberEmailInput" class="block text-xs font-semibold text-slate-300 mb-1">Email Address</label>
+          <input id="editMemberEmailInput" type="email" required class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white" />
+        </div>
+        <div>
+          <label for="editMemberContactInput" class="block text-xs font-semibold text-slate-300 mb-1">Contact Number</label>
+          <input id="editMemberContactInput" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white" />
+        </div>
+        <div>
+          <label for="editMemberPasswordInput" class="block text-xs font-semibold text-slate-300 mb-1">New Password</label>
+          <input id="editMemberPasswordInput" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-amber-300" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelEditMemberBtn" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold cursor-pointer">Save Member Details</button>
+        </div>
+      </form>
     </div>
-    <div id="app">Loading portal...</div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
+  <!-- ===================================================================== -->
   <script>
-    const SUPABASE_URL = 'https://vczqlexwrwcadizizzyt.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_F70pWO6ENQa6c-D4hFN7kQ_HAICoSGi';
-const PUBLIC_DOMAIN = 'https://net168techvip.com';
-const ADMIN_DOMAINS = ['net168admin.com', '://net168admin.com', 'net168techvip.com', '://net168techvip.com'];
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    const appEl = document.getElementById('app');
-    const badgeEl = document.getElementById('domain-badge');
+    const MASTER_ADMIN_EMAIL = 'mikestar2977@gmail.com';
+    const MASTER_ADMIN_CONTACT = '09170000168';
 
-    const hostname = window.location.hostname.toLowerCase();
-    const isAdminDomain = ADMIN_DOMAINS.includes(hostname);
-    const params = new URLSearchParams(window.location.search);
-    const refParam = (params.get('ref') || '').trim();
+    // Default Zero-State Application Data
+    function createInitialZeroState() {
+      return {
+        complan: {
+          registrationAmount: 168.00,
+          directReferral: 50.00,       // Level 1
+          leadershipBonus: 20.00,      // Level 2 Only
+          unilevelPool: 40.00          // Levels 3 to 10 (₱40 / 8 = ₱5.00 per level)
+        },
+        paymentModes: [
+          {
+            id: 'gcash',
+            name: 'GCash Express',
+            accountName: 'NET 168 TECHCOM',
+            accountNumber: '0917-168-0168',
+            qrPayload: 'GCASH://PAY?ACCOUNT=09171680168&NAME=NET168TECHCOM&AMT=168'
+          },
+          {
+            id: 'maya',
+            name: 'Maya Wallet',
+            accountName: 'NET 168 TECHCOM',
+            accountNumber: '0918-168-0168',
+            qrPayload: 'MAYA://PAY?ACCOUNT=09181680168&NAME=NET168TECHCOM&AMT=168'
+          }
+        ],
+        members: [
+          {
+            id: 'ROOT-001',
+            name: 'Master Root Admin',
+            email: MASTER_ADMIN_EMAIL,
+            contact: '0917-000-0168',
+            username: 'root',
+            password: 'MasterRootDevice@168',
+            sponsorUsername: null,
+            status: 'PAID_SLOT', // PAID_SLOT | FREE_SLOT | PRE_REG
+            refNumber: 'MASTER-ROOT-2FA',
+            isMasterRoot: true,
+            availableWallet: 0.00,
+            directEarnings: 0.00,
+            leadershipEarnings: 0.00,
+            unilevelEarnings: 0.00,
+            ledger: []
+          }
+        ],
+        codes: [], // { pin, type: 'PAID'|'FREE', ownerUsername, status: 'AVAILABLE'|'USED', usedBy }
+        encashmentRequests: []
+      };
+    }
 
-    badgeEl.textContent = isAdminDomain ? 'ADMIN PORTAL' : 'MEMBER PORTAL';
+    let state = createInitialZeroState();
+    let activeUser = null;
+    let tuesdayWindowOpen = true;
+    let editingMemberUsername = null;
+    let pending2faOtp = null;
+    const fmtPHP = (n) => '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    async function getSystemConfig() {
-      const { data, error } = await sb
-        .from('system_settings')
-        .select('*')
-        .eq('id', 1)
-        .maybeSingle();
+    function showToast(title, message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const palette = {
+        success: 'bg-slate-900 border-emerald-500/50 text-emerald-300',
+        warning: 'bg-slate-900 border-amber-500/50 text-amber-300',
+        error: 'bg-slate-900 border-rose-500/50 text-rose-300',
+        info: 'bg-slate-900 border-cyan-500/50 text-cyan-300'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-xl border p-3.5 shadow-2xl transition-all duration-300 ${palette[type] || palette.info}`;
+      el.innerHTML = `<div class="text-xs font-bold">${title}</div><div class="text-[11px] text-slate-300 mt-0.5">${message}</div>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3800);
+    }
 
-      if (error) {
-        console.error('Config read error:', error.message);
-        return null;
+    function copyTextToClipboard(text, label) {
+      const tmp = document.createElement('input');
+      tmp.value = text;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      document.body.removeChild(tmp);
+      showToast(`${label} Copied`, text, 'success');
+    }
+
+    // Generate deterministic clean SVG QR representation for any Payment Mode payload
+    function buildQrSvg(payload, label) {
+      let hash = 0;
+      for (let i = 0; i < payload.length; i++) {
+        hash = ((hash << 5) - hash) + payload.charCodeAt(i);
+        hash |= 0;
       }
-          async function getSessionAndAdminStatus() {
-      const { data, error } = await sb.auth.getSession();
-      if (error || !data?.session) {
-        return { session: null, isAdmin: false };
+      const size = 11;
+      let cells = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const isFinder = (r < 3 && c < 3) || (r < 3 && c >= size - 3) || (r >= size - 3 && c < 3);
+          const bit = isFinder || (((Math.abs(hash + r * 17 + c * 31)) % 3) === 0);
+          if (bit) {
+            cells += `<rect x="${14 + c * 10}" y="${14 + r * 10}" width="8.5" height="8.5" rx="1.5" fill="#0f172a"/>`;
+          }
+        }
       }
-      const session = data.session;
-      const role = session?.user?.app_metadata?.role || session?.user?.user_metadata?.role;
-      const email = session?.user?.email?.toLowerCase();
-      const isAdmin = Boolean(session && (role === 'admin' || email === 'mikestar2977@gmail.com'));
-      return { session, isAdmin };
-    }
-`
-        <h1>${escapeHtml(title)}</h1>
-        <div class="notice">${escapeHtml(message)}</div>
-        <button class="secondary" onclick="location.reload()">Refresh</button>
-      `;
-    }
-
-    function renderAdminLogin(config) {
-      appEl.innerHTML = `
-        <h1>Admin Sign In</h1>
-        <p>Restricted to authorized administrators of net168admin.com.</p>
-        <form id="admin-login-form">
-          <div class="field">
-            <label for="admin-email">Admin Email</label>
-            <input id="admin-email" type="email" required placeholder="admin@net168techvip.com" />
-          </div>
-          <div class="field">
-            <label for="admin-password">Password</label>
-            <input id="admin-password" type="password" required placeholder="••••••••" />
-          </div>
-          <button type="submit">Sign In as Admin</button>
-        </form>
-        <div class="status" id="status-msg"></div>
-      `;
-
-      document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const statusEl = document.getElementById('status-msg');
-        statusEl.textContent = 'Signing in...';
-
-        const email = document.getElementById('admin-email').value.trim();
-        const password = document.getElementById('admin-password').value;
-
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          statusEl.textContent = error.message;
-          return;
-        }
-        await boot(config);
-      });
-    }
-
-    function renderMasterRootSetup(config) {
-      appEl.innerHTML = `
-        <h1>Activate Master Root Account</h1>
-        <p>Exclusive admin initialization for <strong>${PUBLIC_DOMAIN}</strong>. Once locked, referral links use <code>${PUBLIC_DOMAIN}/?ref=username</code>.</p>
-        <form id="root-setup-form">
-          <div class="field">
-            <label for="domain-url">Official Live Domain URL</label>
-            <input id="domain-url" type="text" value="${escapeAttr(config?.domain_url || PUBLIC_DOMAIN)}" required />
-          </div>
-          <div class="field">
-            <label for="support-contact">Official Support Contact</label>
-            <input id="support-contact" type="text" value="${escapeAttr(config?.support_contact || '0917-168-8888')}" required />
-          </div>
-          <div class="field">
-            <label for="gcash-name">GCash Account Name</label>
-            <input id="gcash-name" type="text" value="${escapeAttr(config?.gcash_name || 'NET 168 TECHCOM')}" required />
-          </div>
-          <div class="field">
-            <label for="gcash-number">GCash Mobile Number</label>
-            <input id="gcash-number" type="text" value="${escapeAttr(config?.gcash_number || '')}" placeholder="0917-XXX-XXXX" required />
-          </div>
-          <div class="field">
-            <label for="root-username">Master Root / Top Upline Username</label>
-            <input id="root-username" type="text" value="${escapeAttr(config?.root_username || 'pol')}" required />
-          </div>
-          <button type="submit">Lock Master Root Configuration</button>
-        </form>
-        <button class="secondary" id="logout-btn">Sign Out</button>
-        <div class="status" id="status-msg"></div>
-      `;
-
-      document.getElementById('root-setup-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const statusEl = document.getElementById('status-msg');
-        statusEl.textContent = 'Saving Master Root configuration...';
-
-        const payload = {
-          id: 1,
-          root_initialized: true,
-          domain_url: document.getElementById('domain-url').value.trim() || PUBLIC_DOMAIN,
-          support_contact: document.getElementById('support-contact').value.trim(),
-          gcash_name: document.getElementById('gcash-name').value.trim(),
-          gcash_number: document.getElementById('gcash-number').value.trim(),
-          root_username: document.getElementById('root-username').value.trim().toLowerCase()
-        };
-
-        const { error } = await sb.from('system_settings').upsert(payload, { onConflict: 'id' });
-        if (error) {
-          statusEl.textContent = 'Save failed: ' + error.message;
-          return;
-        }
-        await boot(payload);
-      });
-
-      document.getElementById('logout-btn').addEventListener('click', async () => {
-        await sb.auth.signOut();
-        await boot();
-      });
-    }
-
-    function renderAdminDashboard(user, config) {
-      appEl.innerHTML = `
-        <h1>Admin Control Panel</h1>
-        <p>Signed in as <strong>${escapeHtml(user.email)}</strong></p>
-        <div class="notice">
-          Master Root: <strong>${escapeHtml(config.root_username || 'pol')}</strong><br/>
-          Member Portal: <strong>${escapeHtml(config.domain_url || PUBLIC_DOMAIN)}</strong><br/>
-          Sample Referral Link: <strong>${escapeHtml((config.domain_url || PUBLIC_DOMAIN) + '/?ref=' + (config.root_username || 'pol'))}</strong>
+      return `
+        <div class="inline-block bg-white p-2.5 rounded-xl shadow-md">
+          <svg width="138" height="138" viewBox="0 0 138 138" xmlns="http://www.w3.org/2000/svg">
+            <rect width="138" height="138" rx="8" fill="#ffffff"/>
+            ${cells}
+          </svg>
         </div>
-        <button class="secondary" id="logout-btn">Sign Out</button>
+        <div class="text-[10px] font-mono text-slate-400 break-all mt-1">${label}</div>
       `;
-
-      document.getElementById('logout-btn').addEventListener('click', async () => {
-        await sb.auth.signOut();
-        await boot();
-      });
     }
 
-    function renderMemberRegistration(sponsorUsername, config) {
-      const effectiveSponsor = sponsorUsername || config.root_username || 'pol';
-      appEl.innerHTML = `
-        <h1>Member Registration</h1>
-        <p>Register under sponsor <strong>${escapeHtml(effectiveSponsor)}</strong> on <strong>${escapeHtml(config.domain_url || PUBLIC_DOMAIN)}</strong>.</p>
-        <form id="member-reg-form">
-          <div class="field">
-            <label for="sponsor-input">Sponsor / Upline Username</label>
-            <input id="sponsor-input" type="text" value="${escapeAttr(effectiveSponsor)}" readonly />
-          </div>
-          <div class="field">
-            <label for="member-name">Full Name</label>
-            <input id="member-name" type="text" required placeholder="Enter your full name" />
-          </div>
-          <div class="field">
-            <label for="member-username">Desired Username</label>
-            <input id="member-username" type="text" required placeholder="Choose a username" />
-          </div>
-          <div class="field">
-            <label for="member-mobile">Mobile Number</label>
-            <input id="member-mobile" type="text" required placeholder="09XX-XXX-XXXX" />
-          </div>
-          <button type="submit">Continue Registration</button>
-        </form>
-        <div class="status" id="status-msg"></div>
-      `;
+    // =========================================================================
+    // COMPLAN PAYOUT ENGINE (DIRECT ₱50, LEADERSHIP L2 ₱20, UNILEVEL L3-10 ₱40/8)
+    // =========================================================================
+    function distributeComplanRebates(activatedMember, slotType) {
+      // Only PAID slots trigger ₱168 registration rebates; FREE slots activate without cash pool
+      if (slotType !== 'PAID_SLOT') return;
 
-      document.getElementById('member-reg-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const statusEl = document.getElementById('status-msg');
-        statusEl.textContent = 'Submitting registration...';
+      const { directReferral, leadershipBonus, unilevelPool } = state.complan;
+      const unilevelPerLevel = Number((unilevelPool / 8).toFixed(2));
+      const nowStr = new Date().toLocaleString('en-PH');
 
-        const memberData = {
-          sponsor_username: effectiveSponsor.toLowerCase(),
-          full_name: document.getElementById('member-name').value.trim(),
-          username: document.getElementById('member-username').value.trim().toLowerCase(),
-          mobile: document.getElementById('member-mobile').value.trim()
-        };
+      let currentUplineUsername = activatedMember.sponsorUsername;
+      let level = 1;
 
-        const { error } = await sb.from('pending_registrations').insert(memberData);
-        if (error) {
-          statusEl.textContent = 'Registration error: ' + error.message;
-          return;
+      while (currentUplineUsername && level <= 10) {
+        const upline = state.members.find((m) => m.username.toLowerCase() === currentUplineUsername.toLowerCase());
+        if (!upline) break;
+
+        let bonusAmount = 0;
+        let bonusType = '';
+        let fieldKey = '';
+
+        if (level === 1) {
+          bonusAmount = directReferral;
+          bonusType = `Direct Referral Income (Level 1) from @${activatedMember.username}`;
+          fieldKey = 'directEarnings';
+        } else if (level === 2) {
+          bonusAmount = leadershipBonus;
+          bonusType = `Leadership Bonus / Indirect Referral (Level 2) from @${activatedMember.username}`;
+          fieldKey = 'leadershipEarnings';
+        } else if (level >= 3 && level <= 10) {
+          bonusAmount = unilevelPerLevel;
+          bonusType = `Unilevel Rebate (Level ${level} of 10) from @${activatedMember.username}`;
+          fieldKey = 'unilevelEarnings';
         }
-        statusEl.textContent = 'Registration submitted! Please coordinate payment with ' + (config.gcash_name || 'NET 168 TECHCOM') + '.';
-      });
+
+        if (bonusAmount > 0) {
+          upline.availableWallet = Number((upline.availableWallet + bonusAmount).toFixed(2));
+          upline[fieldKey] = Number((upline[fieldKey] + bonusAmount).toFixed(2));
+          upline.ledger.unshift({
+            timestamp: nowStr,
+            type: 'CREDIT',
+            amount: bonusAmount,
+            description: bonusType,
+            status: upline.status === 'PRE_REG' ? 'HELD (UNPAID ACCOUNT)' : 'AVAILABLE'
+          });
+        }
+
+        currentUplineUsername = upline.sponsorUsername;
+        level++;
+      }
     }
 
-    function renderMemberPortalHome(config, session) {
-      appEl.innerHTML = `
-        <h1>NET 168 TECHCOM Portal</h1>
-        <p>Official member portal at <strong>${escapeHtml(config.domain_url || PUBLIC_DOMAIN)}</strong>.</p>
-        <p>Support: <strong>${escapeHtml(config.support_contact || '0917-168-8888')}</strong></p>
-        <div class="notice">
-          ${session
-            ? 'You are signed in as ' + escapeHtml(session.user.email) + '.'
-            : 'Use your sponsor referral link (for example, ' + escapeHtml(PUBLIC_DOMAIN) + '/?ref=pol) to register a new member account.'}
+    // =========================================================================
+    // PUBLIC AUTH & PRE-REGISTRATION VIEW RENDERING
+    // =========================================================================
+    function renderPublicComplanAndQr() {
+      const { registrationAmount, directReferral, leadershipBonus, unilevelPool } = state.complan;
+      const perLvl = (unilevelPool / 8).toFixed(2);
+
+      document.getElementById('publicComplanSummary').innerHTML = `
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
+          <div class="text-[10px] font-mono text-slate-400">REGISTRATION</div>
+          <div class="text-sm font-extrabold font-mono text-white mt-0.5">${fmtPHP(registrationAmount)}</div>
+        </div>
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
+          <div class="text-[10px] font-mono text-slate-400">DIRECT (LVL 1)</div>
+          <div class="text-sm font-extrabold font-mono text-emerald-400 mt-0.5">${fmtPHP(directReferral)}</div>
+        </div>
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
+          <div class="text-[10px] font-mono text-slate-400">LEADERSHIP (LVL 2)</div>
+          <div class="text-sm font-extrabold font-mono text-amber-400 mt-0.5">${fmtPHP(leadershipBonus)}</div>
+        </div>
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5">
+          <div class="text-[10px] font-mono text-slate-400">UNILEVEL (LVL 3–10)</div>
+          <div class="text-sm font-extrabold font-mono text-purple-400 mt-0.5">${fmtPHP(unilevelPool)} (₱${perLvl}/lvl)</div>
         </div>
       `;
-    }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+      // Payment Mode Selector & QR Display
+      const paySelect = document.getElementById('publicPaymentSelect');
+      const currentVal = paySelect.value || state.paymentModes[0].id;
+      paySelect.innerHTML = state.paymentModes.map((pm) => `<option value="${pm.id}">${pm.name}</option>`).join('');
+      paySelect.value = currentVal;
 
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/'/g, '&#39;');
-    }
+      const activePm = state.paymentModes.find((pm) => pm.id === paySelect.value) || state.paymentModes[0];
+      document.getElementById('publicPaymentQrCard').innerHTML = `
+        ${buildQrSvg(activePm.qrPayload, activePm.qrPayload)}
+        <div class="pt-1 border-t border-slate-800 text-xs">
+          <div class="font-bold text-white">${activePm.accountName}</div>
+          <div class="font-mono text-cyan-300 text-[11px]">${activePm.accountNumber}</div>
+        </div>
+      `;
 
-    async function boot(cachedConfig = null) {
-      const config = cachedConfig || await getSystemConfig();
-      const { session, isAdmin } = await getSessionAndAdminStatus();
-      const isRootLocked = Boolean(config?.root_initialized);
-
-      // 1. Admin Domain: net168admin.com
-      if (isAdminDomain) {
-        if (!session || !isAdmin) {
-          renderAdminLogin(config);
-          return;
-        }
-        if (!isRootLocked) {
-          renderMasterRootSetup(config);
-          return;
-        }
-        renderAdminDashboard(session.user, config);
-        return;
+      // Check URL ?ref= parameter
+      const params = new URLSearchParams(window.location.search);
+      const refParam = params.get('ref');
+      if (refParam) {
+        document.getElementById('regSponsor').value = refParam;
       }
 
-      // 2. Public / Member Domain: net168techvip.com (never exposes Master Root setup)
-      if (!isRootLocked) {
-        renderNotice(
-          'Portal Initialization Pending',
-          'System setup is currently being finalized by the administrator. Please check back shortly.'
+      // Render Quick Member Buttons if non-root members exist
+      const regularMembers = state.members.filter((m) => !m.isMasterRoot);
+      const quickWrap = document.getElementById('quickMemberLoginList');
+      const quickBtns = document.getElementById('quickMemberButtons');
+      if (regularMembers.length > 0) {
+        quickWrap.classList.remove('hidden');
+        quickBtns.innerHTML = regularMembers.map((m) => `
+          <button
+            type="button"
+            onclick="loginMemberDirectly('${m.username}')"
+            class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-cyan-300 cursor-pointer"
+          >
+            @${m.username} (${m.status === 'PRE_REG' ? 'Pre-Reg' : 'Active'})
+          </button>
+        `).join('');
+      } else {
+        quickWrap.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('publicPaymentSelect').addEventListener('change', renderPublicComplanAndQr);
+
+    // Master Root 2-Factor Authentication (Email + Contact Number + OTP)
+    function normalizePhoneDigits(phoneStr) {
+      let digits = (phoneStr || '').replace(/\D/g, '');
+      if (digits.startsWith('63') && digits.length === 12) {
+        digits = '0' + digits.slice(2);
+      }
+      return digits;
+    }
+
+    document.getElementById('requestAdmin2faBtn').addEventListener('click', () => {
+      const emailVal = (document.getElementById('admin2faEmailInput').value || '').trim().toLowerCase();
+      const contactVal = normalizePhoneDigits(document.getElementById('admin2faContactInput').value);
+
+      if (emailVal !== MASTER_ADMIN_EMAIL || contactVal !== MASTER_ADMIN_CONTACT) {
+        showToast(
+          '2FA Verification Failed',
+          'Email address or contact number does not match the exclusive Master Root Admin credentials.',
+          'error'
         );
         return;
       }
 
-      if (refParam) {
-        renderMemberRegistration(refParam, config);
+      pending2faOtp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('simulatedOtpDisplay').textContent = pending2faOtp;
+      document.getElementById('master2faStep1').classList.add('hidden');
+      document.getElementById('master2faStep2').classList.remove('hidden');
+      showToast('2FA Code Sent', '6-digit verification code sent to bound Email & Contact Number.', 'info');
+    });
+
+    document.getElementById('confirmAdmin2faBtn').addEventListener('click', () => {
+      const enteredOtp = (document.getElementById('admin2faOtpInput').value || '').trim();
+      if (!pending2faOtp || enteredOtp !== pending2faOtp) {
+        showToast('Invalid 2FA OTP', 'The 6-digit verification code is incorrect. Please try again.', 'error');
         return;
       }
 
-      renderMemberPortalHome(config, session);
+      pending2faOtp = null;
+      document.getElementById('admin2faEmailInput').value = '';
+      document.getElementById('admin2faContactInput').value = '';
+      document.getElementById('admin2faOtpInput').value = '';
+      document.getElementById('master2faStep2').classList.add('hidden');
+      document.getElementById('master2faStep1').classList.remove('hidden');
+
+      const rootMember = state.members.find((m) => m.isMasterRoot);
+      activeUser = rootMember;
+      enterDashboard();
+      showToast('Master Root 2FA Verified', 'Email & Contact Number 2FA authenticated.', 'success');
+    });
+
+    document.getElementById('resetAdmin2faBtn').addEventListener('click', () => {
+      pending2faOtp = null;
+      document.getElementById('admin2faOtpInput').value = '';
+      document.getElementById('master2faStep2').classList.add('hidden');
+      document.getElementById('master2faStep1').classList.remove('hidden');
+    });
+
+    // Member Login Form
+    document.getElementById('memberLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const uname = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPassword').value;
+      const errBox = document.getElementById('memberLoginError');
+
+      if (uname === 'root') {
+        errBox.textContent = 'Master Root (@root) requires 2-Factor Authentication (Email + Contact Number) in the Admin Exclusive panel below.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const found = state.members.find((m) => m.username.toLowerCase() === uname && m.password === pass);
+      if (!found) {
+        errBox.textContent = 'Invalid username or password. Please check your credentials or register a new account.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      activeUser = found;
+      enterDashboard();
+      showToast(`Welcome, ${found.name}!`, `Logged in as @${found.username} (${found.status.replace('_', ' ')}).`, 'success');
+    });
+
+    window.loginMemberDirectly = function (username) {
+      const found = state.members.find((m) => m.username === username);
+      if (!found) return;
+      activeUser = found;
+      enterDashboard();
+      showToast(`Switched to @${found.username}`, `Status: ${found.status.replace('_', ' ')}`, 'info');
+    };
+
+    // Public Registration / Pre-Registration Handler
+    function registerNewMember({ sponsorUsername, name, email, contact, username, password, refNumber }) {
+      const cleanUname = username.trim().replace(/^@/, '').toLowerCase();
+      const cleanSponsor = (sponsorUsername || 'root').trim().replace(/^@/, '').toLowerCase();
+
+      if (state.members.some((m) => m.username.toLowerCase() === cleanUname)) {
+        showToast('Username Taken', `Username "@${cleanUname}" is already registered.`, 'error');
+        return null;
+      }
+
+      const sponsorObj = state.members.find((m) => m.username.toLowerCase() === cleanSponsor);
+      if (!sponsorObj) {
+        showToast('Invalid Sponsor', `Sponsor username "@${cleanSponsor}" was not found.`, 'error');
+        return null;
+      }
+
+      const newMember = {
+        id: 'N168-' + Math.floor(10000 + Math.random() * 90000),
+        name: name.trim(),
+        email: email.trim(),
+        contact: contact.trim(),
+        username: cleanUname,
+        password: password,
+        sponsorUsername: sponsorObj.username,
+        status: 'PRE_REG', // Starts as Pre-Registration; Admin or Activation Code activates to PAID_SLOT / FREE_SLOT
+        refNumber: refNumber ? refNumber.trim() : 'UNPAID / PRE-REG',
+        isMasterRoot: false,
+        availableWallet: 0.00,
+        directEarnings: 0.00,
+        leadershipEarnings: 0.00,
+        unilevelEarnings: 0.00,
+        ledger: []
+      };
+
+      state.members.push(newMember);
+      return newMember;
     }
 
-    boot();
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const created = registerNewMember({
+        sponsorUsername: document.getElementById('regSponsor').value,
+        name: document.getElementById('regName').value,
+        email: document.getElementById('regEmail').value,
+        contact: document.getElementById('regContact').value,
+        username: document.getElementById('regUsername').value,
+        password: document.getElementById('regPassword').value,
+        refNumber: document.getElementById('regRefNumber').value
+      });
+
+      if (!created) return;
+      document.getElementById('registerForm').reset();
+      document.getElementById('regSponsor').value = 'root';
+      activeUser = created;
+      enterDashboard();
+      showToast(
+        'Pre-Registration Successful!',
+        `Welcome @${created.username}! You can now encode prospects. Encashment unlocks once ₱168.00 is activated.`,
+        'success'
+      );
+    });
+
+    // =========================================================================
+    // DASHBOARD NAVIGATION & STATE SYNC
+    // =========================================================================
+    function enterDashboard() {
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('dashboardView').classList.remove('hidden');
+
+      const adminTabBtn = document.getElementById('adminNavTabBtn');
+      if (activeUser && activeUser.isMasterRoot) {
+        adminTabBtn.classList.remove('hidden');
+      } else {
+        adminTabBtn.classList.add('hidden');
+        switchDashboardTab('overview');
+      }
+
+      syncDashboard();
+    }
+
+    function switchDashboardTab(tabName) {
+      document.querySelectorAll('.dash-tab').forEach((btn) => {
+        const isCurrent = btn.dataset.tab === tabName;
+        btn.classList.toggle('border-cyan-400', isCurrent);
+        btn.classList.toggle('text-cyan-400', isCurrent);
+        btn.classList.toggle('border-transparent', !isCurrent);
+        if (!btn.id.includes('admin')) {
+          btn.classList.toggle('text-slate-400', !isCurrent);
+        }
+      });
+
+      document.querySelectorAll('.dash-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `panel-${tabName}`);
+      });
+    }
+
+    document.querySelectorAll('.dash-tab').forEach((btn) => {
+      btn.addEventListener('click', () => switchDashboardTab(btn.dataset.tab));
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      activeUser = null;
+      document.getElementById('dashboardView').classList.add('hidden');
+      document.getElementById('authView').classList.remove('hidden');
+      renderPublicComplanAndQr();
+      showToast('Logged Out', 'Returned to Net 168 Techcom Member & Pre-Registration Portal.', 'info');
+    });
+
+    document.getElementById('toggleTuesdayWindowBtn').addEventListener('click', () => {
+      tuesdayWindowOpen = !tuesdayWindowOpen;
+      const dot = document.getElementById('tuesdayDot');
+      const txt = document.getElementById('tuesdayStatusText');
+      if (tuesdayWindowOpen) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        txt.className = 'font-mono font-bold text-emerald-400';
+        txt.textContent = 'OPEN';
+        showToast('Tuesday Window Active', 'Encashment open (Tuesday 1:00 AM – 11:00 PM).', 'success');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        txt.className = 'font-mono font-bold text-rose-400';
+        txt.textContent = 'CLOSED';
+        showToast('Encashment Closed', 'Encashments are only accessible every Tuesday from 1:00 AM till 11:00 PM.', 'warning');
+      }
+      syncDashboard();
+    });
+
+    function syncDashboard() {
+      if (!activeUser) return;
+      // Refresh reference from state
+      activeUser = state.members.find((m) => m.id === activeUser.id) || activeUser;
+
+      // Header Badges
+      const badge = document.getElementById('headerAccountBadge');
+      if (activeUser.isMasterRoot) {
+        badge.textContent = 'MASTER ROOT ADMIN';
+        badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      } else if (activeUser.status === 'PAID_SLOT') {
+        badge.textContent = 'PAID DISTRIBUTOR (₱168)';
+        badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else if (activeUser.status === 'FREE_SLOT') {
+        badge.textContent = 'FREE SLOT DISTRIBUTOR';
+        badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30';
+      } else {
+        badge.textContent = 'PRE-REGISTRATION (UNPAID)';
+        badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+      }
+
+      document.getElementById('headerSubInfo').textContent = `@${activeUser.username} • ID: ${activeUser.id} • Sponsor: ${activeUser.sponsorUsername ? '@' + activeUser.sponsorUsername : 'ROOT'}`;
+
+      // Banner Info
+      document.getElementById('bannerMemberName').textContent = `${activeUser.name} (@${activeUser.username})`;
+      const isPaidOrActive = activeUser.status === 'PAID_SLOT' || activeUser.status === 'FREE_SLOT';
+      document.getElementById('bannerAccountStatusDesc').textContent = isPaidOrActive
+        ? `Account Status: ${activeUser.status.replace('_', ' ')} • Available Wallet is unlocked for Tuesday 1:00 AM – 11:00 PM encashment.`
+        : `Account Status: PRE-REGISTRATION (UNPAID) • You can encode prospects, but Available Wallet encashment is ON HOLD until paid/activated.`;
+
+      const bannerAction = document.getElementById('bannerActivationAction');
+      if (!isPaidOrActive) {
+        bannerAction.innerHTML = `
+          <button
+            type="button"
+            onclick="switchDashboardTab('codevault')"
+            class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer"
+          >
+            Activate via Code Vault &rarr;
+          </button>
+        `;
+      } else {
+        bannerAction.innerHTML = `<span class="text-xs font-mono text-emerald-400">✔ Verified Active Account</span>`;
+      }
+
+      renderOverviewTab();
+      renderGenealogyTab();
+      renderCodeVaultTab();
+      renderPreRegTab();
+      if (activeUser.isMasterRoot) {
+        renderAdminTab();
+      }
+    }
+
+    // =========================================================================
+    // TAB 1: WALLET & TUESDAY ENCASHMENT RENDERING
+    // =========================================================================
+    function renderOverviewTab() {
+      const { directReferral, leadershipBonus, unilevelPool } = state.complan;
+      const isUnpaid = activeUser.status === 'PRE_REG';
+
+      document.getElementById('kpiAvailableWallet').textContent = fmtPHP(activeUser.availableWallet);
+      const holdTag = document.getElementById('kpiWalletHoldTag');
+      if (isUnpaid) {
+        holdTag.textContent = '🔒 ENCASHMENT ON HOLD (UNPAID PRE-REG)';
+        holdTag.className = 'text-[11px] font-mono text-amber-400 mt-1.5';
+      } else {
+        holdTag.textContent = '✔ UNLOCKED FOR TUESDAY ENCASHMENT';
+        holdTag.className = 'text-[11px] font-mono text-emerald-400 mt-1.5';
+      }
+
+      document.getElementById('kpiDirectIncome').textContent = fmtPHP(activeUser.directEarnings);
+      document.getElementById('kpiDirectRateLabel').textContent = `${fmtPHP(directReferral)} per Paid Direct (Lvl 1)`;
+
+      document.getElementById('kpiLeadershipIncome').textContent = fmtPHP(activeUser.leadershipEarnings);
+      document.getElementById('kpiLeadershipRateLabel').textContent = `${fmtPHP(leadershipBonus)} Indirect Referral (Lvl 2 Only)`;
+
+      document.getElementById('kpiUnilevelIncome').textContent = fmtPHP(activeUser.unilevelEarnings);
+      document.getElementById('kpiUnilevelRateLabel').textContent = `${fmtPHP(unilevelPool)} ÷ 8 = ${fmtPHP(unilevelPool / 8)} / level (Lvl 3–10)`;
+
+      // Hold alert & Encashment button state
+      const holdAlert = document.getElementById('encashmentHoldAlert');
+      const encashBtn = document.getElementById('submitEncashBtn');
+      holdAlert.classList.toggle('hidden', !isUnpaid);
+
+      if (isUnpaid) {
+        encashBtn.disabled = true;
+        encashBtn.textContent = '🔒 Encashment Held (Pay ₱168 to Unlock)';
+        encashBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-slate-800 text-slate-400 border border-slate-700 font-bold text-xs cursor-not-allowed';
+      } else if (!tuesdayWindowOpen) {
+        encashBtn.disabled = true;
+        encashBtn.textContent = 'Locked (Opens Tuesday 1:00 AM – 11:00 PM)';
+        encashBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-slate-800 text-slate-400 border border-slate-700 font-bold text-xs cursor-not-allowed';
+      } else {
+        encashBtn.disabled = false;
+        encashBtn.textContent = 'Submit Tuesday Encashment Request';
+        encashBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 transition cursor-pointer';
+      }
+
+      // Populate payment channel options
+      const encashSelect = document.getElementById('encashChannel');
+      encashSelect.innerHTML = state.paymentModes.map((pm) => `<option value="${pm.name}">${pm.name}</option>`).join('');
+
+      // Ledger list
+      const ledgerList = document.getElementById('memberLedgerList');
+      if (activeUser.ledger.length === 0) {
+        ledgerList.innerHTML = `
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-6 text-center text-xs text-slate-400">
+            No wallet transactions yet. Earn rebates from Direct Referrals (Lvl 1), Leadership Bonus (Lvl 2), and Unilevel (Lvl 3–10).
+          </div>
+        `;
+      } else {
+        ledgerList.innerHTML = activeUser.ledger.map((item) => `
+          <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-white">${item.description}</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">${item.timestamp} &bull; ${item.status}</div>
+            </div>
+            <div class="font-mono font-bold text-xs ${item.type === 'CREDIT' ? 'text-emerald-400' : 'text-amber-300'}">
+              ${item.type === 'CREDIT' ? '+' : '-'}${fmtPHP(item.amount)}
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    document.getElementById('encashmentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (activeUser.status === 'PRE_REG') {
+        showToast('Encashment On Hold', 'Unpaid/Pre-Registration accounts cannot encash until activated.', 'error');
+        return;
+      }
+      if (!tuesdayWindowOpen) {
+        showToast('Outside Encashment Schedule', 'Encashment is only open every Tuesday from 1:00 AM till 11:00 PM.', 'warning');
+        return;
+      }
+
+      const amount = parseFloat(document.getElementById('encashAmount').value);
+      const channel = document.getElementById('encashChannel').value;
+      const acctDetails = document.getElementById('encashAccountDetails').value.trim();
+
+      if (!amount || amount <= 0 || amount > activeUser.availableWallet) {
+        showToast('Invalid Amount', `Available wallet balance is ${fmtPHP(activeUser.availableWallet)}.`, 'error');
+        return;
+      }
+
+      activeUser.availableWallet = Number((activeUser.availableWallet - amount).toFixed(2));
+      const reqId = 'ENC-' + Math.floor(10000 + Math.random() * 90000);
+      const nowStr = new Date().toLocaleString('en-PH');
+
+      state.encashmentRequests.unshift({
+        id: reqId,
+        username: activeUser.username,
+        name: activeUser.name,
+        amount,
+        channel,
+        acctDetails,
+        status: 'PENDING',
+        createdAt: nowStr
+      });
+
+      activeUser.ledger.unshift({
+        timestamp: nowStr,
+        type: 'DEBIT',
+        amount,
+        description: `Encashment Request (${channel} - ${acctDetails})`,
+        status: 'PENDING PAYOUT'
+      });
+
+      document.getElementById('encashmentForm').reset();
+      syncDashboard();
+      showToast('Encashment Submitted', `Request ${reqId} for ${fmtPHP(amount)} via ${channel} queued.`, 'success');
+    });
+
+    // =========================================================================
+    // TAB 2: 10-LEVEL DOWNLINE GENEALOGY TREE
+    // =========================================================================
+    function getDownlineLevels(rootUsername) {
+      const levels = [];
+      let currentParents = [rootUsername.toLowerCase()];
+
+      for (let lvl = 1; lvl <= 10; lvl++) {
+        const children = state.members.filter(
+          (m) => m.sponsorUsername && currentParents.includes(m.sponsorUsername.toLowerCase())
+        );
+        if (children.length === 0) break;
+        levels.push({ level: lvl, members: children });
+        currentParents = children.map((c) => c.username.toLowerCase());
+      }
+      return levels;
+    }
+
+    function renderGenealogyTab() {
+      const { directReferral, leadershipBonus, unilevelPool } = state.complan;
+      document.getElementById('treeRateL1').textContent = fmtPHP(directReferral);
+      document.getElementById('treeRateL2').textContent = fmtPHP(leadershipBonus);
+      document.getElementById('treeRateL3').textContent = `${fmtPHP(unilevelPool / 8)}/lvl`;
+
+      const levels = getDownlineLevels(activeUser.username);
+      const totalNodes = levels.reduce((sum, l) => sum + l.members.length, 0);
+      document.getElementById('treeTotalCount').textContent = totalNodes;
+
+      const container = document.getElementById('genealogyTreeContainer');
+      if (levels.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-8 text-center space-y-2">
+            <div class="text-sm font-bold text-slate-300">0 Downline Nodes Found</div>
+            <p class="text-xs text-slate-400">Share your pre-registration link or encode a prospect to start building your 10-level genealogy tree.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = levels.map((lvlObj) => {
+        const badgeLabel =
+          lvlObj.level === 1
+            ? `Level 1 • Direct Referral (${fmtPHP(directReferral)})`
+            : lvlObj.level === 2
+            ? `Level 2 • Leadership Bonus (${fmtPHP(leadershipBonus)})`
+            : `Level ${lvlObj.level} • Unilevel Rebate (${fmtPHP(unilevelPool / 8)})`;
+
+        return `
+          <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
+              <span class="text-xs font-mono font-bold text-cyan-300">${badgeLabel}</span>
+              <span class="text-[11px] font-mono text-slate-400">${lvlObj.members.length} Distributor(s)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${lvlObj.members.map((m) => `
+                <div class="rounded-lg bg-slate-900 border border-slate-800 p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold text-white">${m.name}</div>
+                    <div class="text-[11px] font-mono text-slate-400">@${m.username} &bull; Sponsor: @${m.sponsorUsername}</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                    m.status === 'PAID_SLOT'
+                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                      : m.status === 'FREE_SLOT'
+                      ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                      : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                  }">
+                    ${m.status === 'PRE_REG' ? 'PRE-REG' : m.status.replace('_', ' ')}
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // TAB 3: CODE VAULT (ENCODE & TRANSFER CODES)
+    // =========================================================================
+    function renderCodeVaultTab() {
+      const myCodes = state.codes.filter((c) => c.ownerUsername.toLowerCase() === activeUser.username.toLowerCase());
+      const availableCodes = myCodes.filter((c) => c.status === 'AVAILABLE');
+
+      document.getElementById('vaultCodeCountBadge').textContent = `${availableCodes.length} Available / ${myCodes.length} Total`;
+
+      const transferSelect = document.getElementById('transferCodeSelect');
+      if (availableCodes.length === 0) {
+        transferSelect.innerHTML = `<option value="">No available codes in vault</option>`;
+      } else {
+        transferSelect.innerHTML = availableCodes.map((c) => `<option value="${c.pin}">${c.pin} (${c.type} SLOT)</option>`).join('');
+      }
+
+      const tbody = document.getElementById('codeVaultTableBody');
+      if (myCodes.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-8 px-4 text-center text-xs text-slate-400">
+              Your Code Vault is currently empty. Request Paid/Free Slot codes from Admin or receive a code transfer.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = myCodes.map((c) => `
+          <tr class="hover:bg-slate-900/50">
+            <td class="py-3 px-3 font-mono font-bold text-cyan-300">${c.pin}</td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                c.type === 'PAID'
+                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                  : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+              }">${c.type} SLOT</span>
+            </td>
+            <td class="py-3 px-3 font-mono text-[11px] ${c.status === 'AVAILABLE' ? 'text-emerald-400' : 'text-slate-500'}">
+              ${c.status === 'AVAILABLE' ? 'AVAILABLE' : `USED (@${c.usedBy})`}
+            </td>
+            <td class="py-3 px-3 text-right">
+              ${c.status === 'AVAILABLE' ? `
+                <button
+                  type="button"
+                  onclick="prefillEncodePin('${c.pin}')"
+                  class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-white cursor-pointer"
+                >
+                  Use Code
+                </button>
+              ` : '<span class="text-[11px] text-slate-600">—</span>'}
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    window.prefillEncodePin = function (pin) {
+      document.getElementById('encodePinInput').value = pin;
+      document.getElementById('encodeTargetUsername').value = activeUser.username;
+      showToast('Code Ready', `Selected ${pin}. Enter target username and click Encode.`, 'info');
+    };
+
+    document.getElementById('encodeCodeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const targetUname = document.getElementById('encodeTargetUsername').value.trim().replace(/^@/, '').toLowerCase();
+      const pin = document.getElementById('encodePinInput').value.trim().toUpperCase();
+
+      const codeObj = state.codes.find((c) => c.pin === pin && c.status === 'AVAILABLE');
+      if (!codeObj) {
+        showToast('Invalid or Used Code', 'Code PIN not found or already redeemed.', 'error');
+        return;
+      }
+
+      const targetMember = state.members.find((m) => m.username.toLowerCase() === targetUname);
+      if (!targetMember) {
+        showToast('Member Not Found', `Username "@${targetUname}" does not exist.`, 'error');
+        return;
+      }
+
+      if (targetMember.status !== 'PRE_REG') {
+        showToast('Already Activated', `@${targetMember.username} is already active (${targetMember.status}).`, 'warning');
+        return;
+      }
+
+      codeObj.status = 'USED';
+      codeObj.usedBy = targetMember.username;
+
+      const newStatus = codeObj.type === 'PAID' ? 'PAID_SLOT' : 'FREE_SLOT';
+      targetMember.status = newStatus;
+      targetMember.refNumber = `CODE:${codeObj.pin}`;
+
+      distributeComplanRebates(targetMember, newStatus);
+
+      document.getElementById('encodeCodeForm').reset();
+      syncDashboard();
+      showToast(
+        'Account Activated!',
+        `@${targetMember.username} activated as ${newStatus.replace('_', ' ')} using ${codeObj.pin}.`,
+        'success'
+      );
+    });
+
+    document.getElementById('transferCodeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pin = document.getElementById('transferCodeSelect').value;
+      const recipientUname = document.getElementById('transferRecipientUsername').value.trim().replace(/^@/, '').toLowerCase();
+
+      if (!pin) {
+        showToast('No Code Selected', 'You have no available codes to transfer.', 'warning');
+        return;
+      }
+      const codeObj = state.codes.find((c) => c.pin === pin && c.ownerUsername.toLowerCase() === activeUser.username.toLowerCase() && c.status === 'AVAILABLE');
+      if (!codeObj) {
+        showToast('Transfer Failed', 'Selected code is no longer available in your vault.', 'error');
+        return;
+      }
+
+      const recipient = state.members.find((m) => m.username.toLowerCase() === recipientUname);
+      if (!recipient) {
+        showToast('Recipient Not Found', `Member "@${recipientUname}" not found.`, 'error');
+        return;
+      }
+
+      codeObj.ownerUsername = recipient.username;
+      document.getElementById('transferCodeForm').reset();
+      syncDashboard();
+      showToast('Code Transferred', `Transferred ${pin} (${codeObj.type}) to @${recipient.username}.`, 'success');
+    });
+
+    // =========================================================================
+    // TAB 4: PRE-REGISTRATION LINK & DIRECT PROSPECT ENCODING
+    // =========================================================================
+    function renderPreRegTab() {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const refUrl = `${baseUrl}?ref=${encodeURIComponent(activeUser.username)}`;
+      document.getElementById('memberReferralLinkText').textContent = refUrl;
+    }
+
+    document.getElementById('copyMemberRefLinkBtn').addEventListener('click', () => {
+      const linkText = document.getElementById('memberReferralLinkText').textContent;
+      copyTextToClipboard(linkText, 'Pre-Registration Link');
+    });
+
+    document.getElementById('dashboardEncodeProspectForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const created = registerNewMember({
+        sponsorUsername: activeUser.username,
+        name: document.getElementById('prospName').value,
+        email: document.getElementById('prospEmail').value,
+        contact: document.getElementById('prospContact').value,
+        username: document.getElementById('prospUsername').value,
+        password: document.getElementById('prospPassword').value,
+        refNumber: document.getElementById('prospRefNum').value
+      });
+
+      if (!created) return;
+      document.getElementById('dashboardEncodeProspectForm').reset();
+      syncDashboard();
+      showToast(
+        'Prospect Encoded!',
+        `@${created.username} added to your Level 1 downline as Pre-Registration.`,
+        'success'
+      );
+    });
+
+    // =========================================================================
+    // TAB 5: MASTER ROOT ADMIN CONTROLS (EXCLUSIVE TO ADMIN DEVICE)
+    // =========================================================================
+    function renderAdminTab() {
+      // Populate Complan inputs
+      document.getElementById('cfgRegAmount').value = state.complan.registrationAmount;
+      document.getElementById('cfgDirectBonus').value = state.complan.directReferral;
+      document.getElementById('cfgLeadershipBonus').value = state.complan.leadershipBonus;
+      document.getElementById('cfgUnilevelPool').value = state.complan.unilevelPool;
+
+      // Populate Payment Mode Editor
+      const pmSelect = document.getElementById('adminPayMethodSelect');
+      const selectedPmId = pmSelect.value || state.paymentModes[0].id;
+      pmSelect.innerHTML = state.paymentModes.map((pm) => `<option value="${pm.id}">${pm.name}</option>`).join('');
+      pmSelect.value = selectedPmId;
+      loadSelectedPaymentModeIntoForm();
+
+      // Render Members Table
+      const searchQ = document.getElementById('adminMemberSearch').value.trim().toLowerCase();
+      const filteredMembers = state.members.filter(
+        (m) =>
+          m.name.toLowerCase().includes(searchQ) ||
+          m.username.toLowerCase().includes(searchQ) ||
+          (m.refNumber && m.refNumber.toLowerCase().includes(searchQ))
+      );
+
+      document.getElementById('adminMembersTableBody').innerHTML = filteredMembers.map((m) => `
+        <tr class="hover:bg-slate-900/50">
+          <td class="py-3 px-4">
+            <div class="font-bold text-white">${m.name}</div>
+            <div class="text-[11px] font-mono text-slate-400">@${m.username} &bull; ${m.isMasterRoot ? 'Admin Email & Contact Protected' : `${m.email} &bull; ${m.contact}`}</div>
+          </td>
+          <td class="py-3 px-4 font-mono text-[11px]">
+            <div class="text-slate-300">Sponsor: ${m.sponsorUsername ? '@' + m.sponsorUsername : 'MASTER ROOT'}</div>
+            <div class="text-cyan-400">Ref: ${m.refNumber || '—'}</div>
+          </td>
+          <td class="py-3 px-4">
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+              m.status === 'PAID_SLOT'
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                : m.status === 'FREE_SLOT'
+                ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+            }">
+              ${m.status === 'PRE_REG' ? 'PRE-REGISTRATION (UNPAID)' : m.status.replace('_', ' ')}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right font-mono font-bold text-cyan-300">
+            ${fmtPHP(m.availableWallet)}
+          </td>
+          <td class="py-3 px-4 text-right">
+            <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+              ${m.status === 'PRE_REG' ? `
+                <button
+                  type="button"
+                  onclick="adminActivateMember('${m.username}', 'PAID_SLOT')"
+                  class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold cursor-pointer"
+                >
+                  Activate Paid
+                </button>
+                <button
+                  type="button"
+                  onclick="adminActivateMember('${m.username}', 'FREE_SLOT')"
+                  class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 text-[11px] font-bold cursor-pointer"
+                >
+                  Activate Free
+                </button>
+              ` : ''}
+              <button
+                type="button"
+                onclick="openEditMemberModal('${m.username}')"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-semibold cursor-pointer"
+              >
+                Edit Details
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      // Render Encashment Requests
+      document.getElementById('adminEncashCountBadge').textContent = `${state.encashmentRequests.length} Request(s)`;
+      const encashList = document.getElementById('adminEncashList');
+      if (state.encashmentRequests.length === 0) {
+        encashList.innerHTML = `<div class="text-xs text-slate-500 text-center py-4">No Tuesday encashment requests submitted yet.</div>`;
+      } else {
+        encashList.innerHTML = state.encashmentRequests.map((req) => `
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-white">${req.name} (@${req.username}) &bull; <span class="font-mono text-cyan-300">${fmtPHP(req.amount)}</span></div>
+              <div class="text-[11px] font-mono text-slate-400">${req.id} &bull; ${req.channel} (${req.acctDetails}) &bull; ${req.createdAt}</div>
+            </div>
+            <div>
+              ${req.status === 'PENDING' ? `
+                <button
+                  type="button"
+                  onclick="adminApproveEncashment('${req.id}')"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer"
+                >
+                  Approve &amp; Release
+                </button>
+              ` : `<span class="px-2.5 py-1 rounded text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">RELEASED</span>`}
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    document.getElementById('adminMemberSearch').addEventListener('input', renderAdminTab);
+
+    // Admin: Generate Paid or Free Slot Codes
+    document.getElementById('adminGenerateCodeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeUser || !activeUser.isMasterRoot) return;
+
+      const type = document.getElementById('genCodeType').value;
+      const qty = Math.min(50, Math.max(1, parseInt(document.getElementById('genCodeQty').value, 10) || 1));
+      const ownerUname = document.getElementById('genCodeOwner').value.trim().replace(/^@/, '').toLowerCase();
+
+      const ownerObj = state.members.find((m) => m.username.toLowerCase() === ownerUname);
+      if (!ownerObj) {
+        showToast('Recipient Not Found', `Username "@${ownerUname}" does not exist.`, 'error');
+        return;
+      }
+
+      for (let i = 0; i < qty; i++) {
+        const randHex = Math.random().toString(36).substring(2, 7).toUpperCase();
+        state.codes.unshift({
+          pin: `N168-${type}-${randHex}`,
+          type,
+          ownerUsername: ownerObj.username,
+          status: 'AVAILABLE',
+          usedBy: null
+        });
+      }
+
+      syncDashboard();
+      showToast('Codes Generated', `Generated ${qty} ${type} SLOT code(s) into @${ownerObj.username}'s Code Vault.`, 'success');
+    });
+
+    // Admin: Save Complan Rebate Rates
+    document.getElementById('adminComplanConfigForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeUser || !activeUser.isMasterRoot) return;
+
+      state.complan.registrationAmount = parseFloat(document.getElementById('cfgRegAmount').value) || 168;
+      state.complan.directReferral = parseFloat(document.getElementById('cfgDirectBonus').value) || 0;
+      state.complan.leadershipBonus = parseFloat(document.getElementById('cfgLeadershipBonus').value) || 0;
+      state.complan.unilevelPool = parseFloat(document.getElementById('cfgUnilevelPool').value) || 0;
+
+      syncDashboard();
+      showToast('Complan Rates Updated', 'Direct, Leadership, and Unilevel rebate rates updated live.', 'success');
+    });
+
+    // Admin: Payment Mode & QR Editor
+    function loadSelectedPaymentModeIntoForm() {
+      const id = document.getElementById('adminPayMethodSelect').value;
+      const pm = state.paymentModes.find((p) => p.id === id);
+      if (!pm) return;
+      document.getElementById('adminPayAccountName').value = pm.accountName;
+      document.getElementById('adminPayAccountNumber').value = pm.accountNumber;
+      document.getElementById('adminPayQrText').value = pm.qrPayload;
+    }
+
+    document.getElementById('adminPayMethodSelect').addEventListener('change', loadSelectedPaymentModeIntoForm);
+
+    document.getElementById('adminPaymentQrForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeUser || !activeUser.isMasterRoot) return;
+
+      const id = document.getElementById('adminPayMethodSelect').value;
+      const pm = state.paymentModes.find((p) => p.id === id);
+      if (!pm) return;
+
+      pm.accountName = document.getElementById('adminPayAccountName').value.trim();
+      pm.accountNumber = document.getElementById('adminPayAccountNumber').value.trim();
+      pm.qrPayload = document.getElementById('adminPayQrText').value.trim();
+
+      showToast('Payment QR Updated', `${pm.name} account details and QR code updated.`, 'success');
+    });
+
+    // Admin: Direct Activation of Pre-Registration into Paid Slot or Free Slot
+    window.adminActivateMember = function (username, slotType) {
+      if (!activeUser || !activeUser.isMasterRoot) return;
+      const target = state.members.find((m) => m.username === username);
+      if (!target || target.status !== 'PRE_REG') return;
+
+      target.status = slotType;
+      target.refNumber = `ADMIN-${slotType}`;
+      distributeComplanRebates(target, slotType);
+
+      syncDashboard();
+      showToast(
+        'Member Activated',
+        `@${target.username} activated as ${slotType.replace('_', ' ')}${slotType === 'PAID_SLOT' ? ' & Complan rebates distributed!' : '.'}`,
+        'success'
+      );
+    };
+
+    // Admin: Approve Encashment
+    window.adminApproveEncashment = function (reqId) {
+      if (!activeUser || !activeUser.isMasterRoot) return;
+      const req = state.encashmentRequests.find((r) => r.id === reqId);
+      if (!req) return;
+      req.status = 'RELEASED';
+      syncDashboard();
+      showToast('Encashment Released', `Payout ${req.id} (${fmtPHP(req.amount)}) marked as RELEASED.`, 'success');
+    };
+
+    // Admin: Edit Member Name & Password Modal
+    window.openEditMemberModal = function (username) {
+      if (!activeUser || !activeUser.isMasterRoot) return;
+      const m = state.members.find((item) => item.username === username);
+      if (!m) return;
+
+      editingMemberUsername = username;
+      document.getElementById('editMemberTargetLabel').textContent = `Username: @${m.username} (${m.id})`;
+      document.getElementById('editMemberNameInput').value = m.name;
+      document.getElementById('editMemberEmailInput').value = m.email;
+      document.getElementById('editMemberContactInput').value = m.contact;
+      document.getElementById('editMemberPasswordInput').value = m.password;
+      document.getElementById('editMemberModal').classList.remove('hidden');
+    };
+
+    function closeEditMemberModal() {
+      document.getElementById('editMemberModal').classList.add('hidden');
+      editingMemberUsername = null;
+    }
+
+    document.getElementById('closeEditMemberModalBtn').addEventListener('click', closeEditMemberModal);
+    document.getElementById('cancelEditMemberBtn').addEventListener('click', closeEditMemberModal);
+
+    document.getElementById('editMemberForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const m = state.members.find((item) => item.username === editingMemberUsername);
+      if (!m) return;
+
+      m.name = document.getElementById('editMemberNameInput').value.trim();
+      m.email = document.getElementById('editMemberEmailInput').value.trim();
+      m.contact = document.getElementById('editMemberContactInput').value.trim();
+      m.password = document.getElementById('editMemberPasswordInput').value;
+
+      closeEditMemberModal();
+      syncDashboard();
+      showToast('Member Updated', `Updated profile & password for @${m.username}.`, 'success');
+    });
+
+    // Admin: Reset Everything to Zero State
+    document.getElementById('adminResetZeroBtn').addEventListener('click', () => {
+      if (!activeUser || !activeUser.isMasterRoot) return;
+      state = createInitialZeroState();
+      activeUser = state.members[0];
+      syncDashboard();
+      showToast('Zero-State Reset Complete', 'All balances wiped to ₱0.00 and downline tree reset to 0.', 'success');
+    });
+
+    // Boot Application
+    renderPublicComplanAndQr();
   </script>
 </body>
 </html>
