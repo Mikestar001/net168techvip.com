@@ -827,13 +827,6 @@
               Generate Paid/Free codes, activate pre-registrations, edit member names/passwords, configure Complan rebates, and update GCash/Maya QR codes.
             </p>
           </div>
-          <button
-            type="button"
-            id="adminResetZeroBtn"
-            class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold shrink-0 cursor-pointer"
-          >
-            Reset System to Zero (₱0.00 / 0 Downlines)
-          </button>
         </div>
 
         <!-- Admin Grid 1: Code Generator + Complan Rebate Editor + Payment QR Editor -->
@@ -2192,27 +2185,6 @@
       closeEditMemberModal();
       syncDashboard();
       showToast('Member Updated', `Updated profile & password for @${m.username}.`, 'success');
-    });
-
-    // Admin: Reset Everything to Zero State
-    document.getElementById('adminResetZeroBtn').addEventListener('click', () => {
-      if (!activeUser || !activeUser.isMasterRoot) return;
-      const savedRootProfile = {
-        name: activeUser.name,
-        contact: activeUser.contact,
-        password: activeUser.password
-      };
-      state = createInitialZeroState();
-      const freshRoot = state.members[0];
-      if (isMasterRootInitialized) {
-        freshRoot.name = savedRootProfile.name;
-        freshRoot.contact = savedRootProfile.contact;
-        freshRoot.email = 'PROTECTED-ROOT';
-        freshRoot.password = savedRootProfile.password;
-      }
-      activeUser = freshRoot;
-      syncDashboard();
-      showToast('Zero-State Reset Complete', 'All balances wiped to ₱0.00 and downline tree reset to 0.', 'success');
     });
 
     // Boot Application
