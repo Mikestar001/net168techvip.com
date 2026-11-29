@@ -2767,12 +2767,7 @@
         return;
       }
 
-      if (!appState.isConfigured && appState.users.length === 0) {
-        root.innerHTML = renderInitialDomainSetupScreen();
-        return;
-      }
-
-          const savedSessionId = localStorage.getItem('net168_session_id');
+            const savedSessionId = localStorage.getItem('net168_session_id');
       if (savedSessionId && !appState.currentUser) {
         appState.currentUser = appState.users.find(u => u.id === savedSessionId) || null;
       }
@@ -2782,6 +2777,7 @@
       } else {
         root.innerHTML = renderDashboard();
       }
+    }
 
     // Initialize Application immediately if DOM is ready, or on DOMContentLoaded
     function bootApp() {
@@ -2796,5 +2792,3 @@
       bootApp();
     }
   </script>
-</body>
-</html>
