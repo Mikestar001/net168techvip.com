@@ -2288,14 +2288,14 @@
 
       currentUser = user;
       activeTab = 'overview';
-      showToast(`Logged in as ${user.fullName} (@${user.username})`, 'success');
+  localStorage.setItem('net168_session_id', user.id);
       render();
     }
 
     function handleLogout() {
       currentUser = null;
       authView = 'login';
-      showToast('You have been logged out.', 'info');
+      localStorage.removeItem('net168_session_id');
       render();
     }
 
@@ -2772,7 +2772,11 @@
         return;
       }
 
-      if (!appState.currentUser) {
+      const savedSessionId = localStorage.getItem('net168_session_id');
+if (savedSessionId && !appState.currentUser) {
+  appState.currentUser = appState.users.find(u => u.id === savedSessionId) || null;
+}
+
         root.innerHTML = renderAuthScreen();
       } else {
         root.innerHTML = renderDashboard();
