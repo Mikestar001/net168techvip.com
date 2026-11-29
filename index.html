@@ -241,10 +241,10 @@
     // Global State
     let appState = loadLocalFallback();
     let isLoadingBoot = true;
-    let prefillSponso = null;
+    let appState.currentUser = null;
     let activeTab = 'overview'; // 'overview' | 'genealogy' | 'vault' | 'encashment' | 'admin'
     let authView = 'login'; // 'login' | 'register'
-    let prefillSponsor = '';
+    let appState.currentUser = '';
 
     async function saveState(stateObj = appState) {
       const cleanCopy = JSON.parse(JSON.stringify(stateObj));
@@ -282,7 +282,7 @@
           await signInAnonymously(auth);
         }
 
-        cloudUser = auth.prefillSponsor;
+        cloudUser = auth.appState.currentUser;
         if (!cloudUser) {
           isLoadingBoot = false;
           render();
@@ -348,7 +348,7 @@
       const params = new URLSearchParams(window.location.search);
       const ref = params.get('ref');
       if (ref) {
-       prefillSponsor  = ref.trim().toLowerCase();
+       appState.currentUser  = ref.trim().toLowerCase();
         authView = 'register';
       }
     }
