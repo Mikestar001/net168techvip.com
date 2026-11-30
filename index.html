@@ -14,6 +14,10 @@
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <!-- Lucide Icons UMD -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Firebase Compat SDKs for Zero-Build Live Multi-Device Cloud Sync -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     body {
       font-family: 'Inter', sans-serif;
@@ -31,6 +35,36 @@
 
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
+
+    /* ========================================================================
+       LIVE CLOUD DATABASE CONFIG (PASTE YOUR FIREBASE WEB CONFIG BELOW FOR
+       REAL-TIME MULTI-DEVICE SYNC ON NET168TECHVIP.COM)
+       ======================================================================== */
+    const LIVE_FIREBASE_CONFIG = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : {
+          // Replace these placeholder values with your Firebase Project Config
+          // from console.firebase.google.com -> Project Settings -> Your Apps
+          apiKey: "",
+          authDomain: "",
+          projectId: "",
+          storageBucket: "",
+          messagingSenderId: "",
+          appId: ""
+        };
+
+    const APP_NAMESPACE = typeof __app_id !== 'undefined' ? __app_id : 'net168techvip-prod';
+    const hasValidCloudConfig = Boolean(LIVE_FIREBASE_CONFIG && LIVE_FIREBASE_CONFIG.apiKey && LIVE_FIREBASE_CONFIG.projectId);
+
+    let fbAuth = null;
+    let fbDb = null;
+    if (hasValidCloudConfig && window.firebase) {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(LIVE_FIREBASE_CONFIG);
+      }
+      fbAuth = firebase.auth();
+      fbDb = firebase.firestore();
+    }
 
     /* ========================================================================
        BUILT-IN ICON WRAPPER (WORKS DIRECTLY ON LIVE HOSTING WITHOUT BUNDLER)
@@ -365,6 +399,7 @@
         }
       };
 
+      const [cloudConnected, setCloudConnected] = useState(false);
       const [config, setConfig] = useState(() => loadState('n168_live_config', INITIAL_CONFIG));
       const [users, setUsers] = useState(() => loadState('n168_live_users', INITIAL_USERS));
       const [codes, setCodes] = useState(() => loadState('n168_live_codes', INITIAL_CODES));
@@ -385,6 +420,127 @@
       const [prefilledSponsor, setPrefilledSponsor] = useState('');
       const [activeTab, setActiveTab] = useState('overview');
       const [toast, setToast] = useState(null);
+
+      // Helper to push state to Firestore when live cloud is configured
+      const syncToCloud = async (collectionName, docId, payload) => {
+        if (!fbDb || !cloudConnected) return;
+        try {
+          await fbDb
+            .collection('artifacts')
+            .doc(APP_NAMESPACE)
+            .collection('public')
+            .doc('data')
+            .collection(collectionName)
+            .doc(docId)
+            .set(payload, { merge: true });
+        } catch (err) {
+          console.error('Cloud sync error:', err);
+        }
+      };
+
+      // Initialize real-time multi-device Firestore listeners
+      useEffect(() => {
+        if (!fbAuth || !fbDb) return;
+
+        let unsubSettings = () => {};
+        let unsubUsers = () => {};
+        let unsubCodes = () => {};
+        let unsubTx = () => {};
+        let unsubEnc = () => {};
+
+        const connectCloud = async () => {
+          try {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              await fbAuth.signInWithCustomToken(__initial_auth_token);
+            } else {
+              await fbAuth.signInAnonymously();
+            }
+            setCloudConnected(true);
+
+            const baseRef = fbDb
+              .collection('artifacts')
+              .doc(APP_NAMESPACE)
+              .collection('public')
+              .doc('data');
+
+            unsubSettings = baseRef.collection('system').doc('settings').onSnapshot(async (snap) => {
+              if (snap.exists) {
+                const d = snap.data();
+                if (d.config) setConfig(d.config);
+                if (d.paymentMethods) setPaymentMethods(d.paymentMethods);
+              } else {
+                await baseRef.collection('system').doc('settings').set({
+                  config: INITIAL_CONFIG,
+                  paymentMethods: INITIAL_PAYMENT_METHODS,
+                });
+              }
+            });
+
+            unsubUsers = baseRef.collection('users').onSnapshot(async (snap) => {
+              if (!snap.empty) {
+                const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                list.sort((a, b) => new Date(a.joinedAt || 0) - new Date(b.joinedAt || 0));
+                setUsers(list);
+              } else {
+                const batch = fbDb.batch();
+                INITIAL_USERS.forEach((u) => batch.set(baseRef.collection('users').doc(u.id), u));
+                await batch.commit();
+              }
+            });
+
+            unsubCodes = baseRef.collection('codes').onSnapshot(async (snap) => {
+              if (!snap.empty) {
+                const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+                setCodes(list);
+              } else {
+                const batch = fbDb.batch();
+                INITIAL_CODES.forEach((c) => batch.set(baseRef.collection('codes').doc(c.id), c));
+                await batch.commit();
+              }
+            });
+
+            unsubTx = baseRef.collection('transactions').onSnapshot((snap) => {
+              const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+              list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+              setTransactions(list);
+            });
+
+            unsubEnc = baseRef.collection('encashments').onSnapshot((snap) => {
+              const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+              list.sort((a, b) => new Date(b.requestedAt || 0) - new Date(a.requestedAt || 0));
+              setEncashments(list);
+            });
+          } catch (err) {
+            console.error('Firebase connection failed:', err);
+          }
+        };
+
+        connectCloud();
+        return () => {
+          unsubSettings();
+          unsubUsers();
+          unsubCodes();
+          unsubTx();
+          unsubEnc();
+        };
+      }, []);
+
+      const updateConfigLive = (updater) => {
+        setConfig((prev) => {
+          const next = typeof updater === 'function' ? updater(prev) : updater;
+          syncToCloud('system', 'settings', { config: next });
+          return next;
+        });
+      };
+
+      const updatePaymentMethodsLive = (updater) => {
+        setPaymentMethods((prev) => {
+          const next = typeof updater === 'function' ? updater(prev) : updater;
+          syncToCloud('system', 'settings', { paymentMethods: next });
+          return next;
+        });
+      };
 
       useEffect(() => {
         try {
@@ -561,6 +717,15 @@
           setTransactions((prev) => [...newTransactions, ...prev]);
         }
 
+        // Persist modified users & commission transactions to cloud
+        updatedUsers.forEach((u) => {
+          const orig = users.find((o) => o.id === u.id);
+          if (orig && JSON.stringify(orig) !== JSON.stringify(u)) {
+            syncToCloud('users', u.id, u);
+          }
+        });
+        newTransactions.forEach((tx) => syncToCloud('transactions', tx.id, tx));
+
         return true;
       };
 
@@ -613,6 +778,7 @@
         };
 
         setUsers((prev) => [...prev, newUser]);
+        syncToCloud('users', newUser.id, newUser);
         showToast(
           `Pre-registration complete for @${newUser.username}! Account is UNPAID (Pre-Reg) pending ₱168 activation.`
         );
@@ -734,8 +900,13 @@
                 </div>
               </div>
 
-              <p className="text-center text-[11px] text-slate-500 mt-6 lg:mt-10">
-                Net 168 Techcom • Tuesday Encashment Window: 1:00 AM – 11:00 PM
+              <p className="text-center text-[11px] text-slate-500 mt-6 lg:mt-10 flex items-center justify-center gap-1.5">
+                <span className={`w-2 h-2 rounded-full ${cloudConnected ? 'bg-emerald-400 animate-pulse' : 'bg-cyan-400'}`} />
+                <span>
+                  {cloudConnected
+                    ? 'Net 168 Techcom • Live Multi-Device Cloud Connected'
+                    : 'Net 168 Techcom • Tuesday Encashment Window: 1:00 AM – 11:00 PM'}
+                </span>
               </p>
             </div>
           </div>
@@ -806,10 +977,18 @@
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
+                <span className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[10px] font-bold ${
+                  cloudConnected
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                    : 'bg-cyan-500/10 border-cyan-500/30 text-cyan-300'
+                }`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${cloudConnected ? 'bg-emerald-400 animate-pulse' : 'bg-cyan-400'}`} />
+                  <span>{cloudConnected ? 'CLOUD LIVE' : 'LOCAL ENGINE'}</span>
+                </span>
                 <button
                   type="button"
                   onClick={() =>
-                    setConfig((prev) => ({
+                    updateConfigLive((prev) => ({
                       ...prev,
                       simulateTuesdayWindow: !prev.simulateTuesdayWindow,
                     }))
@@ -995,6 +1174,7 @@
                   users={users}
                   codes={codes}
                   setCodes={setCodes}
+                  syncToCloud={syncToCloud}
                   activateMemberAccount={activateMemberAccount}
                   showToast={showToast}
                 />
@@ -1005,9 +1185,10 @@
                   currentUser={currentUser}
                   setUsers={setUsers}
                   config={config}
-                  setConfig={setConfig}
+                  setConfig={updateConfigLive}
                   encashments={encashments}
                   setEncashments={setEncashments}
+                  syncToCloud={syncToCloud}
                   paymentMethods={paymentMethods}
                   showToast={showToast}
                 />
@@ -1020,11 +1201,12 @@
                   codes={codes}
                   setCodes={setCodes}
                   config={config}
-                  setConfig={setConfig}
+                  setConfig={updateConfigLive}
                   paymentMethods={paymentMethods}
-                  setPaymentMethods={setPaymentMethods}
+                  setPaymentMethods={updatePaymentMethodsLive}
                   encashments={encashments}
                   setEncashments={setEncashments}
+                  syncToCloud={syncToCloud}
                   activateMemberAccount={activateMemberAccount}
                   showToast={showToast}
                   onResetDemo={handleResetDemo}
@@ -2205,6 +2387,7 @@
       users,
       codes,
       setCodes,
+      syncToCloud,
       activateMemberAccount,
       showToast,
     }) {
@@ -2248,6 +2431,7 @@
         if (success) {
           const updatedCode = { ...foundCode, status: 'USED', usedBy: target.toLowerCase() };
           setCodes((prev) => prev.map((c) => (c.id === foundCode.id ? updatedCode : c)));
+          syncToCloud('codes', foundCode.id, updatedCode);
           setEncodeCodeInput('');
           showToast(
             `Account @${target} activated as ${foundCode.type} SLOT using ${foundCode.code}!`
@@ -2277,6 +2461,7 @@
             c.id === transferCodeId ? { ...c, ownerUsername: recipientUser.username } : c
           )
         );
+        syncToCloud('codes', transferCodeId, { ownerUsername: recipientUser.username });
         setTransferCodeId('');
         setTransferRecipient('');
         showToast(`Activation code transferred to @${recipientUser.username}!`);
@@ -2462,6 +2647,7 @@
       setConfig,
       encashments,
       setEncashments,
+      syncToCloud,
       paymentMethods,
       showToast,
     }) {
@@ -2513,6 +2699,7 @@
               : u
           )
         );
+        syncToCloud('users', currentUser.id, { availableWallet: nextWalletBalance });
 
         const newReq = {
           id: `enc-${Date.now()}`,
@@ -2526,6 +2713,7 @@
         };
 
         setEncashments((prev) => [newReq, ...prev]);
+        syncToCloud('encashments', newReq.id, newReq);
         setAmount('');
         showToast(`Encashment request for ${formatPHP(numAmount)} submitted!`);
       };
@@ -2711,6 +2899,7 @@
       setPaymentMethods,
       encashments,
       setEncashments,
+      syncToCloud,
       activateMemberAccount,
       showToast,
       onResetDemo,
@@ -2744,6 +2933,7 @@
         }));
 
         setCodes((prev) => [...generated, ...prev]);
+        generated.forEach((c) => syncToCloud('codes', c.id, c));
         showToast(`Generated ${qty} ${codeType} slot code(s) assigned to @${owner}!`);
       };
 
@@ -2794,27 +2984,42 @@
           return u;
         });
         setUsers(nextUsers);
+        nextUsers.forEach((u) => {
+          if (
+            u.id === editingMember.id ||
+            (u.sponsorUsername && u.sponsorUsername.toLowerCase() === cleanNewUsername)
+          ) {
+            syncToCloud('users', u.id, u);
+          }
+        });
 
         if (oldUsernameLower !== cleanNewUsername) {
           setCodes((prev) =>
-            prev.map((c) => ({
-              ...c,
-              ownerUsername:
-                c.ownerUsername.toLowerCase() === oldUsernameLower
-                  ? cleanNewUsername
-                  : c.ownerUsername,
-              usedBy:
-                c.usedBy && c.usedBy.toLowerCase() === oldUsernameLower
-                  ? cleanNewUsername
-                  : c.usedBy,
-            }))
+            prev.map((c) => {
+              const updated = {
+                ...c,
+                ownerUsername:
+                  c.ownerUsername.toLowerCase() === oldUsernameLower
+                    ? cleanNewUsername
+                    : c.ownerUsername,
+                usedBy:
+                  c.usedBy && c.usedBy.toLowerCase() === oldUsernameLower
+                    ? cleanNewUsername
+                    : c.usedBy,
+              };
+              syncToCloud('codes', c.id, updated);
+              return updated;
+            })
           );
           setEncashments((prev) =>
-            prev.map((enc) =>
-              enc.username.toLowerCase() === oldUsernameLower
-                ? { ...enc, username: cleanNewUsername }
-                : enc
-            )
+            prev.map((enc) => {
+              const updated =
+                enc.username.toLowerCase() === oldUsernameLower
+                  ? { ...enc, username: cleanNewUsername }
+                  : enc;
+              syncToCloud('encashments', enc.id, updated);
+              return updated;
+            })
           );
         }
 
@@ -2929,6 +3134,7 @@
                                 item.id === enc.id ? { ...item, status: 'APPROVED' } : item
                               )
                             );
+                            syncToCloud('encashments', enc.id, { status: 'APPROVED' });
                             showToast(`Approved payout of ${formatPHP(enc.amount)} for @${enc.username}`);
                           }}
                           className="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black text-[11px] shrink-0"
