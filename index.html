@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Shield, Users, Wallet, Key, GitBranch, Award, Settings,
-  LogOut, Copy, Check, Plus, Send, Lock, Unlock, Clock, Calendar,
-  AlertCircle, CheckCircle2, Sparkles, ArrowUpRight, QrCode, Edit3,
-  Trash2, RefreshCw, ChevronRight, ChevronDown, UserPlus, CreditCard,
-  Layers, Zap, Search, Eye, EyeOff, Share2, Sliders, X, Cloud, Radio
+  Shield, Users, Wallet, Key, GitBranch, Award,
+  LogOut, Copy, Check, Send, Lock, Clock,
+  AlertCircle, CheckCircle2, QrCode, Edit3,
+  RefreshCw, ChevronRight, ChevronDown, UserPlus,
+  Layers, Zap, Search, Eye, EyeOff, Share2, Sliders, X
 } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
 import {
@@ -23,9 +23,9 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 
-// ============================================================================
-// FIREBASE CLOUD INITIALIZATION (MANDATORY MULTI-DEVICE REAL-TIME SYNC)
-// ============================================================================
+/* ============================================================================
+   FIREBASE CLOUD INITIALIZATION (MULTI-DEVICE REAL-TIME SYNC)
+   ============================================================================ */
 const firebaseConfig =
   typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
 const firebaseApp = firebaseConfig ? initializeApp(firebaseConfig) : null;
@@ -33,18 +33,17 @@ const auth = firebaseApp ? getAuth(firebaseApp) : null;
 const db = firebaseApp ? getFirestore(firebaseApp) : null;
 const appId = typeof __app_id !== 'undefined' ? __app_id : 'net168-techcom-live';
 
-// ============================================================================
-// INITIAL SEED DATA & SYSTEM CONFIGURATION
-// ============================================================================
-
+/* ============================================================================
+   INITIAL SEED DATA & SYSTEM CONFIGURATION
+   ============================================================================ */
 const INITIAL_CONFIG = {
   registrationFee: 168,
-  directReferralBonus: 50,      // Level 1
-  leadershipBonus: 20,          // Level 2 only
-  unilevelTotalPool: 40,        // Divided across Levels 3 to 10 (8 levels = ₱5/level)
+  directReferralBonus: 50,
+  leadershipBonus: 20,
+  unilevelTotalPool: 40,
   unilevelStartLevel: 3,
   unilevelEndLevel: 10,
-  simulateTuesdayWindow: false, // Allows testing Tuesday 1AM-11PM encashment anytime
+  simulateTuesdayWindow: false,
 };
 
 const INITIAL_PAYMENT_METHODS = [
@@ -79,7 +78,7 @@ const INITIAL_USERS = [
     email: 'admin@net168techvip.com',
     contact: '09170000168',
     role: 'admin',
-    status: 'PAID', // PAID | FREE | UNPAID
+    status: 'PAID',
     sponsorUsername: null,
     availableWallet: 0,
     heldWallet: 0,
@@ -127,7 +126,7 @@ const INITIAL_USERS = [
     email: 'pedro@email.ph',
     contact: '09193456789',
     role: 'member',
-    status: 'UNPAID', // Pre-registered member (earnings will go to heldWallet until activated!)
+    status: 'UNPAID',
     sponsorUsername: 'juan168',
     availableWallet: 0,
     heldWallet: 0,
@@ -143,7 +142,7 @@ const INITIAL_USERS = [
     email: 'elena@email.ph',
     contact: '09204567890',
     role: 'member',
-    status: 'FREE', // Free Slot activated by Admin
+    status: 'FREE',
     sponsorUsername: 'mariaclaro',
     availableWallet: 0,
     heldWallet: 0,
@@ -189,9 +188,9 @@ const INITIAL_CODES = [
   {
     id: 'code-1',
     code: 'N168-PAID-8842',
-    type: 'PAID', // PAID | FREE
+    type: 'PAID',
     ownerUsername: 'juan168',
-    status: 'AVAILABLE', // AVAILABLE | USED
+    status: 'AVAILABLE',
     usedBy: null,
     createdAt: '2026-11-20T08:00:00Z',
   },
@@ -225,13 +224,11 @@ const INITIAL_CODES = [
 ];
 
 const INITIAL_TRANSACTIONS = [];
-
 const INITIAL_ENCASHMENTS = [];
 
-// ============================================================================
-// UTILITY HELPERS & BUILT-IN SVG QR GENERATOR
-// ============================================================================
-
+/* ============================================================================
+   UTILITY HELPERS & BUILT-IN SVG QR GENERATOR
+   ============================================================================ */
 const formatPHP = (amount) =>
   `₱${Number(amount || 0).toLocaleString('en-PH', {
     minimumFractionDigits: 2,
@@ -245,7 +242,6 @@ const generateCodeString = (type) => {
   return `${prefix}-${rand}${alpha}`;
 };
 
-// Crisp deterministic SVG QR Code component so payment methods always have valid visual QR codes
 const CyberQRCode = ({ seed = 'NET168', label = 'SCAN TO PAY', customUrl = '' }) => {
   if (customUrl && customUrl.trim() !== '') {
     return (
@@ -286,15 +282,15 @@ const CyberQRCode = ({ seed = 'NET168', label = 'SCAN TO PAY', customUrl = '' })
       }
 
       if (filled) {
-        cells.push(<rect key={`${r}-${c}`} x={c} y={r} width="1" height="1" fill="#090d16" />);
+        cells.push(<rect key={`${r}-${c}`} x={c} y={r} width={1} height={1} fill="#090d16" />);
       }
     }
   }
 
   return (
     <div className="flex flex-col items-center justify-center p-3 bg-white rounded-xl border-2 border-cyan-400/60 shadow-[0_0_20px_rgba(6,182,212,0.25)]">
-      <svg viewBox={`0 0 ${size} ${size}`} className="w-28 h-28 shape-rendering-crispEdges">
-        <rect width={size} height={size} fill="#ffffff" />
+      <svg viewBox="0 0 21 21" className="w-28 h-28">
+        <rect width={21} height={21} fill="#ffffff" />
         {cells}
       </svg>
       <span className="mt-1.5 text-[10px] font-extrabold tracking-widest text-slate-900 uppercase">
@@ -304,7 +300,6 @@ const CyberQRCode = ({ seed = 'NET168', label = 'SCAN TO PAY', customUrl = '' })
   );
 };
 
-// Check if current time is Tuesday between 1:00 AM and 11:00 PM
 const checkEncashmentWindow = (simulateTuesday) => {
   if (simulateTuesday) {
     return {
@@ -314,8 +309,8 @@ const checkEncashmentWindow = (simulateTuesday) => {
     };
   }
   const now = new Date();
-  const day = now.getDay(); // 0 = Sun, 1 = Mon, 2 = Tue
-  const hour = now.getHours(); // 0 - 23
+  const day = now.getDay();
+  const hour = now.getHours();
   const isTuesday = day === 2;
   const isWithinHours = hour >= 1 && hour < 23;
 
@@ -335,10 +330,9 @@ const checkEncashmentWindow = (simulateTuesday) => {
   };
 };
 
-// ============================================================================
-// MAIN APPLICATION COMPONENT
-// ============================================================================
-
+/* ============================================================================
+   MAIN APPLICATION COMPONENT
+   ============================================================================ */
 export default function App() {
   const [firebaseUser, setFirebaseUser] = useState(null);
   const [cloudReady, setCloudReady] = useState(false);
@@ -351,13 +345,11 @@ export default function App() {
   const [encashments, setEncashments] = useState(INITIAL_ENCASHMENTS);
 
   const [currentUserId, setCurrentUserId] = useState(null);
-
-  const [authView, setAuthView] = useState('login'); // 'login' | 'register'
+  const [authView, setAuthView] = useState('login');
   const [prefilledSponsor, setPrefilledSponsor] = useState('');
   const [activeTab, setActiveTab] = useState('overview');
   const [toast, setToast] = useState(null);
 
-  // 1. Authenticate with Cloud Backend FIRST
   useEffect(() => {
     if (!auth) {
       setCloudReady(true);
@@ -381,7 +373,6 @@ export default function App() {
     return () => unsub();
   }, []);
 
-  // 2. Real-time Cloud Sync Listeners (Strict Path Structure)
   useEffect(() => {
     if (!db || !firebaseUser) return;
 
@@ -399,7 +390,6 @@ export default function App() {
           if (data.config) setConfig(data.config);
           if (data.paymentMethods) setPaymentMethods(data.paymentMethods);
         } else {
-          // Seed initial live database state on first deployment
           await setDoc(settingsDocRef, {
             config: INITIAL_CONFIG,
             paymentMethods: INITIAL_PAYMENT_METHODS,
@@ -478,7 +468,6 @@ export default function App() {
     };
   }, [firebaseUser]);
 
-  // Helper wrappers to persist config & payment methods to cloud
   const updateSystemConfig = async (updater) => {
     const nextConfig = typeof updater === 'function' ? updater(config) : updater;
     setConfig(nextConfig);
@@ -503,7 +492,6 @@ export default function App() {
     }
   };
 
-  // Determine whether a real non-root member/admin has already been encoded
   const hasEncodedNonRootAdminOrMember = useMemo(
     () =>
       users.some(
@@ -514,7 +502,6 @@ export default function App() {
     [users]
   );
 
-  // Default fallback sponsor once root is retired from public signups
   const defaultPublicSponsor = useMemo(() => {
     if (!hasEncodedNonRootAdminOrMember) return 'root';
     const firstActiveMember = users.find(
@@ -538,7 +525,7 @@ export default function App() {
         setPrefilledSponsor(defaultPublicSponsor);
       }
     } catch {
-      // Ignore URL parsing errors in sandboxed iframes
+      /* Ignore URL parsing errors */
     }
   }, [hasEncodedNonRootAdminOrMember, defaultPublicSponsor]);
 
@@ -554,10 +541,9 @@ export default function App() {
     [users, currentUserId]
   );
 
-  // ============================================================================
-  // CORE COMPENSATION & ACCOUNT ACTIVATION ENGINE
-  // ============================================================================
-
+  /* ==========================================================================
+     CORE COMPENSATION & ACCOUNT ACTIVATION ENGINE
+     ========================================================================== */
   const activateMemberAccount = async (targetUsername, activationType = 'PAID', codeUsed = null) => {
     const targetUser = users.find(
       (u) => u.username.toLowerCase() === targetUsername.toLowerCase()
@@ -689,7 +675,6 @@ export default function App() {
     return true;
   };
 
-  // Register new user (from Public Pre-Reg Link OR Member Prospect Encoder)
   const handleRegisterUser = async ({
     fullName,
     email,
@@ -821,13 +806,12 @@ export default function App() {
     );
   }
 
-  // ============================================================================
-  // RENDER: PUBLIC LOGIN / PRE-REGISTRATION PORTAL
-  // ============================================================================
+  /* ==========================================================================
+     RENDER: PUBLIC LOGIN / PRE-REGISTRATION PORTAL
+     ========================================================================== */
   if (!currentUser) {
     return (
       <div className="min-h-screen bg-[#060913] text-slate-100 relative overflow-x-hidden selection:bg-cyan-500 selection:text-slate-950">
-        {/* High-Tech Cyber Grid Background */}
         <div
           className="fixed inset-0 pointer-events-none opacity-25"
           style={{
@@ -839,13 +823,10 @@ export default function App() {
         <div className="fixed -top-32 -left-24 w-72 h-72 bg-cyan-500/20 rounded-full blur-[100px] pointer-events-none" />
         <div className="fixed bottom-0 -right-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-[100px] pointer-events-none" />
 
-        {/* Toast Notification */}
         {toast && <ToastBanner toast={toast} onClose={() => setToast(null)} />}
 
-        {/* Responsive Auth Container (Mobile single-column / Desktop split widescreen) */}
         <div className="relative z-10 max-w-lg lg:max-w-5xl mx-auto min-h-screen flex flex-col justify-center px-4 sm:px-6 py-6 lg:py-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-            {/* Brand Header & Desktop Highlights */}
             <div className="lg:col-span-5 space-y-5">
               <div className="flex items-center justify-between lg:justify-start lg:gap-3">
                 <div className="flex items-center gap-2.5">
@@ -867,7 +848,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Desktop-only feature overview */}
               <div className="hidden lg:block space-y-4">
                 <p className="text-sm text-slate-300 leading-relaxed">
                   High-velocity <span className="text-cyan-300 font-bold">₱{config.registrationFee}</span> entry affiliate platform with real-time 10-level rebate distribution, interactive genealogy tree, and instant code transfers.
@@ -889,7 +869,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Auth Card */}
             <div className="lg:col-span-7">
               <AuthPortal
                 authView={authView}
@@ -919,9 +898,9 @@ export default function App() {
     );
   }
 
-  // ============================================================================
-  // RENDER: AUTHENTICATED RESPONSIVE DASHBOARD (MOBILE + DESKTOP)
-  // ============================================================================
+  /* ==========================================================================
+     RENDER: AUTHENTICATED RESPONSIVE DASHBOARD (MOBILE + DESKTOP)
+     ========================================================================== */
   const encashmentStatus = checkEncashmentWindow(config.simulateTuesdayWindow);
   const isUnpaid = currentUser.status === 'UNPAID';
   const isAdmin = currentUser.role === 'admin';
@@ -936,7 +915,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#050811] text-slate-100 relative overflow-x-hidden pb-24 lg:pb-10 selection:bg-cyan-500 selection:text-slate-950">
-      {/* Cyber Grid Backdrop */}
       <div
         className="fixed inset-0 pointer-events-none opacity-25"
         style={{
@@ -949,7 +927,6 @@ export default function App() {
 
       {toast && <ToastBanner toast={toast} onClose={() => setToast(null)} />}
 
-      {/* Responsive Top App Bar */}
       <header className="sticky top-0 z-30 backdrop-blur-xl bg-slate-950/90 border-b border-cyan-500/20">
         <div className="max-w-lg lg:max-w-7xl mx-auto px-4 lg:px-8 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -1022,9 +999,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* Responsive Workspace Container (Mobile single-column / Desktop Sidebar + Content) */}
       <div className="relative z-10 max-w-lg lg:max-w-7xl mx-auto px-4 lg:px-8 pt-4 lg:pt-6 flex flex-col lg:flex-row gap-6">
-        {/* Desktop Persistent Left Sidebar */}
         <aside className="hidden lg:flex lg:w-64 xl:w-72 shrink-0 flex-col gap-4">
           <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-4 space-y-4 sticky top-20">
             <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800">
@@ -1072,9 +1047,7 @@ export default function App() {
           </div>
         </aside>
 
-        {/* Main Content Area */}
         <main className="flex-1 min-w-0 space-y-4 lg:space-y-6">
-          {/* Pre-Registration Unpaid Account Alert Banner */}
           {isUnpaid && (
             <div className="rounded-2xl bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-amber-500/20 border border-amber-400/50 p-3.5 lg:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
@@ -1102,9 +1075,7 @@ export default function App() {
             </div>
           )}
 
-          {/* Responsive 2x2 (Mobile) / 4-Column (Desktop) KPI Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
-            {/* Available Wallet */}
             <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3.5 lg:p-4 relative overflow-hidden">
               <div className="flex items-center justify-between text-slate-400 text-[11px] lg:text-xs">
                 <span>Available</span>
@@ -1116,7 +1087,6 @@ export default function App() {
               <p className="text-[10px] lg:text-[11px] text-emerald-400 mt-0.5">Ready for Tuesday</p>
             </div>
 
-            {/* Held Wallet */}
             <div className="rounded-2xl bg-slate-900/85 border border-amber-500/25 p-3.5 lg:p-4 relative overflow-hidden">
               <div className="flex items-center justify-between text-slate-400 text-[11px] lg:text-xs">
                 <span>Held Wallet</span>
@@ -1130,7 +1100,6 @@ export default function App() {
               </p>
             </div>
 
-            {/* Total Earned */}
             <div className="rounded-2xl bg-slate-900/85 border border-emerald-500/25 p-3.5 lg:p-4 relative overflow-hidden">
               <div className="flex items-center justify-between text-slate-400 text-[11px] lg:text-xs">
                 <span>Total Earned</span>
@@ -1142,7 +1111,6 @@ export default function App() {
               <p className="text-[10px] lg:text-[11px] text-slate-400 mt-0.5">Lifetime Rebates</p>
             </div>
 
-            {/* Direct & Team Network */}
             <div className="rounded-2xl bg-slate-900/85 border border-purple-500/25 p-3.5 lg:p-4 relative overflow-hidden">
               <div className="flex items-center justify-between text-slate-400 text-[11px] lg:text-xs">
                 <span>Direct Team</span>
@@ -1162,11 +1130,9 @@ export default function App() {
             </div>
           </div>
 
-          {/* Active View Content */}
           {activeTab === 'overview' && (
             <DashboardOverview
               currentUser={currentUser}
-              users={users}
               config={config}
               transactions={transactions}
               onRegisterProspect={handleRegisterUser}
@@ -1193,11 +1159,9 @@ export default function App() {
           {activeTab === 'wallet' && (
             <WalletEncashmentView
               currentUser={currentUser}
-              users={users}
               setUsers={setUsers}
               config={config}
               setConfig={updateSystemConfig}
-              transactions={transactions}
               encashments={encashments}
               setEncashments={setEncashments}
               paymentMethods={paymentMethods}
@@ -1225,7 +1189,6 @@ export default function App() {
         </main>
       </div>
 
-      {/* Fixed Mobile Bottom Navigation Bar (Hidden on Desktop lg+) */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-cyan-500/25">
         <div className="max-w-lg mx-auto px-2 py-2 flex items-center justify-around">
           {navItems.map((tab) => {
@@ -1253,10 +1216,9 @@ export default function App() {
   );
 }
 
-// ============================================================================
-// 1. AUTH PORTAL (LOGIN + PRE-REGISTRATION WITH QR & OPTIONAL REF NUMBER)
-// ============================================================================
-
+/* ============================================================================
+   1. AUTH PORTAL (LOGIN + PRE-REGISTRATION WITH QR & OPTIONAL REF NUMBER)
+   ============================================================================ */
 function AuthPortal({
   authView,
   setAuthView,
@@ -1308,7 +1270,6 @@ function AuthPortal({
 
   return (
     <div className="rounded-3xl bg-slate-900/90 backdrop-blur-xl border border-cyan-500/30 p-5 shadow-[0_0_40px_rgba(6,182,212,0.14)]">
-      {/* Top Switcher Tabs */}
       <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-950 border border-slate-800 mb-5">
         <button
           type="button"
@@ -1339,7 +1300,7 @@ function AuthPortal({
           <div>
             <h2 className="text-lg font-bold text-white">Welcome Back</h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Enter your Net 168 Techcom credentials to open your mobile dashboard.
+              Enter your Net 168 Techcom credentials to open your dashboard.
             </p>
           </div>
 
@@ -1383,7 +1344,6 @@ function AuthPortal({
             ACCESS DASHBOARD
           </button>
 
-          {/* Quick Demo Logins */}
           <div className="pt-3 border-t border-slate-800/80">
             <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
               Quick Tap Demo Accounts (Password: 123)
@@ -1515,7 +1475,6 @@ function AuthPortal({
             </div>
           </div>
 
-          {/* Payment QR Code & Optional Reference Slot */}
           {activePayments.length > 0 && (
             <div className="rounded-2xl bg-slate-950/90 border border-slate-800 p-3 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
@@ -1588,10 +1547,9 @@ function AuthPortal({
   );
 }
 
-// ============================================================================
-// 2. DASHBOARD OVERVIEW (REFERRAL LINK, PROSPECT ENCODER, COMPENSATION & LEDGER)
-// ============================================================================
-
+/* ============================================================================
+   2. DASHBOARD OVERVIEW (REFERRAL LINK, PROSPECT ENCODER, COMPENSATION & LEDGER)
+   ============================================================================ */
 function DashboardOverview({
   currentUser,
   config,
@@ -1623,7 +1581,7 @@ function DashboardOverview({
     try {
       navigator.clipboard.writeText(referralLink);
     } catch {
-      // Fallback
+      /* Fallback */
     }
     setCopiedLink(true);
     showToast('Pre-registration referral link copied!');
@@ -1656,9 +1614,7 @@ function DashboardOverview({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-      {/* Left Column on Desktop: Referral Link + Direct Prospect Encoder */}
       <div className="lg:col-span-7 space-y-4">
-        {/* Pre-Registration Referral Link Card (Hidden for @root once members exist) */}
         {!isRootAccount && (
           <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/50 border border-cyan-500/30 p-4 space-y-3">
             <div className="flex items-center justify-between">
@@ -1693,7 +1649,6 @@ function DashboardOverview({
           </div>
         )}
 
-        {/* Direct Prospect Pre-Registration Encoder */}
         <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-3">
           <div>
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
@@ -1777,9 +1732,7 @@ function DashboardOverview({
         </div>
       </div>
 
-      {/* Right Column on Desktop: Compensation Matrix + Earnings Ledger */}
       <div className="lg:col-span-5 space-y-4">
-        {/* Compensation Plan Architecture */}
         <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-2.5">
           <h3 className="text-xs font-bold text-white flex items-center gap-2 uppercase tracking-wider">
             <Award className="w-4 h-4 text-cyan-400" />
@@ -1823,7 +1776,6 @@ function DashboardOverview({
           </div>
         </div>
 
-        {/* Recent Commission & Activity Ledger */}
         <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold text-white uppercase tracking-wider">
@@ -1873,12 +1825,11 @@ function DashboardOverview({
   );
 }
 
-// ============================================================================
-// 3. INTERACTIVE 10-LEVEL DOWNLINE GENEALOGY TREE VIEW
-// ============================================================================
-
+/* ============================================================================
+   3. INTERACTIVE 10-LEVEL DOWNLINE GENEALOGY TREE VIEW
+   ============================================================================ */
 function GenealogyView({ currentUser, users, config }) {
-  const [viewMode, setViewMode] = useState('tree'); // 'tree' | 'tiers'
+  const [viewMode, setViewMode] = useState('tree');
   const [focusedUsername, setFocusedUsername] = useState(currentUser.username);
   const [expandedNodes, setExpandedNodes] = useState(() => ({
     [currentUser.username.toLowerCase()]: true,
@@ -1899,7 +1850,6 @@ function GenealogyView({ currentUser, users, config }) {
     [users, focusedUsername, currentUser]
   );
 
-  // Build clickable lineage breadcrumb from currentUser down to focusedUser
   const lineagePath = useMemo(() => {
     const path = [];
     let cursor = focusedUser;
@@ -1918,7 +1868,6 @@ function GenealogyView({ currentUser, users, config }) {
     return path;
   }, [focusedUser, currentUser, users]);
 
-  // Count total subtree size for any node (up to 10 levels)
   const getSubtreeCount = (username, depth = 1) => {
     if (depth > 10) return 0;
     const children = users.filter(
@@ -1950,7 +1899,6 @@ function GenealogyView({ currentUser, users, config }) {
     setExpandedNodes({ [focusedUser.username.toLowerCase()]: true });
   };
 
-  // Recursive interactive tree node renderer (mobile-friendly indentation & tap cards)
   const renderInteractiveNode = (nodeUser, relativeLevel = 0) => {
     if (relativeLevel > 10) return null;
 
@@ -1991,7 +1939,6 @@ function GenealogyView({ currentUser, users, config }) {
           }`}
         >
           <div className="flex items-center justify-between gap-2">
-            {/* Left: Expand/Collapse Chevron + Member Identity */}
             <div className="flex items-center gap-2 min-w-0">
               {children.length > 0 ? (
                 <button
@@ -2036,7 +1983,6 @@ function GenealogyView({ currentUser, users, config }) {
               </button>
             </div>
 
-            {/* Right: Slot Status + Drill-Down Button */}
             <div className="flex items-center gap-1.5 shrink-0">
               <span
                 className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase ${
@@ -2074,7 +2020,6 @@ function GenealogyView({ currentUser, users, config }) {
           </div>
         </div>
 
-        {/* Connector Line & Recursive Children */}
         {isExpanded && children.length > 0 && (
           <div className="ml-4 pl-3 border-l-2 border-cyan-500/25 mt-2 space-y-2">
             {children.map((child) => renderInteractiveNode(child, relativeLevel + 1))}
@@ -2084,7 +2029,6 @@ function GenealogyView({ currentUser, users, config }) {
     );
   };
 
-  // Build 10-level hierarchy map for Tier List mode
   const levelsData = useMemo(() => {
     const result = [];
     let currentParents = [focusedUser.username.toLowerCase()];
@@ -2128,7 +2072,6 @@ function GenealogyView({ currentUser, users, config }) {
   return (
     <div className="space-y-4">
       <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-4 space-y-4">
-        {/* Header + View Switcher */}
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2 className="text-base font-bold text-white flex items-center gap-2">
@@ -2166,7 +2109,6 @@ function GenealogyView({ currentUser, users, config }) {
           </div>
         </div>
 
-        {/* Clickable Lineage Breadcrumb Trail */}
         {lineagePath.length > 1 && (
           <div className="flex items-center gap-1 flex-wrap p-2.5 rounded-xl bg-slate-950/90 border border-cyan-500/20 text-[11px]">
             {lineagePath.map((crumb, idx) => (
@@ -2188,7 +2130,6 @@ function GenealogyView({ currentUser, users, config }) {
           </div>
         )}
 
-        {/* Search & Tree Controls */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -2237,12 +2178,10 @@ function GenealogyView({ currentUser, users, config }) {
           )}
         </div>
 
-        {/* MODE A: INTERACTIVE EXPANDABLE TREE */}
         {viewMode === 'tree' && (
           <div className="pt-1">{renderInteractiveNode(focusedUser, 0)}</div>
         )}
 
-        {/* MODE B: 10-LEVEL TIER BREAKDOWN */}
         {viewMode === 'tiers' && (
           <div className="space-y-3 pt-1">
             {levelsData
@@ -2323,7 +2262,6 @@ function GenealogyView({ currentUser, users, config }) {
         )}
       </div>
 
-      {/* Interactive Member Node Inspector Modal */}
       {inspectedMember && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
           <div className="max-w-md w-full rounded-3xl bg-slate-900 border border-cyan-500/40 p-5 shadow-2xl space-y-4">
@@ -2422,10 +2360,9 @@ function GenealogyView({ currentUser, users, config }) {
   );
 }
 
-// ============================================================================
-// 4. CODE VAULT VIEW (ENCODE ACTIVATION CODE & TRANSFER CODES TO MEMBERS)
-// ============================================================================
-
+/* ============================================================================
+   4. CODE VAULT VIEW (ENCODE ACTIVATION CODE & TRANSFER CODES TO MEMBERS)
+   ============================================================================ */
 function CodeVaultView({
   currentUser,
   users,
@@ -2522,7 +2459,6 @@ function CodeVaultView({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
       <div className="lg:col-span-5 space-y-4">
-        {/* Encode / Activate Account */}
         <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-4 space-y-3">
           <div>
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
@@ -2572,7 +2508,6 @@ function CodeVaultView({
           </form>
         </div>
 
-        {/* Transfer Code */}
         <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-3">
           <div>
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
@@ -2627,7 +2562,6 @@ function CodeVaultView({
         </div>
       </div>
 
-      {/* Right Column on Desktop: Vault Inventory */}
       <div className="lg:col-span-7">
         <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-3 h-full">
           <div className="flex items-center justify-between">
@@ -2692,10 +2626,9 @@ function CodeVaultView({
   );
 }
 
-// ============================================================================
-// 5. WALLET & TUESDAY ENCASHMENT PORTAL (TUESDAY 1:00 AM - 11:00 PM)
-// ============================================================================
-
+/* ============================================================================
+   5. WALLET & TUESDAY ENCASHMENT PORTAL (TUESDAY 1:00 AM - 11:00 PM)
+   ============================================================================ */
 function WalletEncashmentView({
   currentUser,
   setUsers,
@@ -2781,7 +2714,6 @@ function WalletEncashmentView({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-      {/* Encashment Request Card */}
       <div className="lg:col-span-6 rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-4 space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -2808,7 +2740,6 @@ function WalletEncashmentView({
           </button>
         </div>
 
-        {/* Schedule Banner */}
         <div
           className={`p-3 rounded-xl border flex items-center gap-2.5 ${
             windowStatus.isOpen
@@ -2839,8 +2770,8 @@ function WalletEncashmentView({
             </label>
             <input
               type="number"
-              min="100"
-              step="1"
+              min={100}
+              step={1}
               required
               disabled={isUnpaid || !windowStatus.isOpen}
               value={amount}
@@ -2908,7 +2839,6 @@ function WalletEncashmentView({
         </form>
       </div>
 
-      {/* Payout History */}
       <div className="lg:col-span-6 rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-3">
         <h3 className="text-xs font-bold text-white uppercase tracking-wider">
           Encashment History ({myEncashments.length})
@@ -2949,10 +2879,9 @@ function WalletEncashmentView({
   );
 }
 
-// ============================================================================
-// 6. ADMIN CONTROL PANEL (CODES, PRE-REG APPROVAL, MEMBER EDIT, REBATES, QR PAYMENTS)
-// ============================================================================
-
+/* ============================================================================
+   6. ADMIN CONTROL PANEL (CODES, PRE-REG APPROVAL, MEMBER EDIT, REBATES, QR PAYMENTS)
+   ============================================================================ */
 function AdminControlPanel({
   users,
   setUsers,
@@ -3137,7 +3066,6 @@ function AdminControlPanel({
 
   return (
     <div className="space-y-4">
-      {/* Admin Header & Sub-Tabs */}
       <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/30 p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
@@ -3182,7 +3110,6 @@ function AdminControlPanel({
         </div>
       </div>
 
-      {/* SUBTAB 1: MEMBERS & PRE-REGISTRATION APPROVAL */}
       {adminSubTab === 'members' && (
         <div className="space-y-3">
           {encashments.filter((e) => e.status === 'PENDING').length > 0 && (
@@ -3305,7 +3232,6 @@ function AdminControlPanel({
         </div>
       )}
 
-      {/* SUBTAB 2: GENERATE PAID / FREE SLOT CODES */}
       {adminSubTab === 'codes' && (
         <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-3">
           <h3 className="text-xs font-bold text-white uppercase tracking-wider">
@@ -3328,8 +3254,8 @@ function AdminControlPanel({
                 <label className="block text-[11px] text-slate-400 mb-1">Quantity</label>
                 <input
                   type="number"
-                  min="1"
-                  max="50"
+                  min={1}
+                  max={50}
                   value={codeQty}
                   onChange={(e) => setCodeQty(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
@@ -3379,7 +3305,6 @@ function AdminControlPanel({
         </div>
       )}
 
-      {/* SUBTAB 3: EDIT REBATE AMOUNTS */}
       {adminSubTab === 'rebates' && (
         <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-3">
           <h3 className="text-xs font-bold text-white flex items-center gap-2 uppercase tracking-wider">
@@ -3455,7 +3380,6 @@ function AdminControlPanel({
         </div>
       )}
 
-      {/* SUBTAB 4: PAYMENT MODES & QR CODE MANAGER */}
       {adminSubTab === 'payments' && (
         <div className="space-y-3">
           <div className="space-y-3">
@@ -3596,7 +3520,6 @@ function AdminControlPanel({
         </div>
       )}
 
-      {/* Member Edit Modal (Includes Username, Full Name, Email, Contact & Password) */}
       {editingMember && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="max-w-md w-full rounded-3xl bg-slate-900 border border-cyan-500/40 p-5 shadow-2xl space-y-3">
@@ -3698,10 +3621,9 @@ function AdminControlPanel({
   );
 }
 
-// ============================================================================
-// TOAST NOTIFICATION BANNER
-// ============================================================================
-
+/* ============================================================================
+   TOAST NOTIFICATION BANNER
+   ============================================================================ */
 function ToastBanner({ toast, onClose }) {
   const isError = toast.type === 'error';
   return (
