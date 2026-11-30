@@ -42,8 +42,8 @@
        1. LIVE SUPABASE CLOUD CONFIGURATION (PASTE YOUR SUPABASE URL & KEY HERE)
        Once pasted & committed to GitHub, ALL devices & referral links sync live!
        ======================================================================== */
-    const SUPABASE_URL = "";      // e.g. "https://vczqlexwrwcadizizzyt.supabase.co/rest/v1/"
-    const SUPABASE_ANON_KEY = ""; // e.g. "sb_publishable_F70pWO6ENQa6c-D4hFN7kQ_HAICoSGi"
+    const SUPABASE_URL = "";      // e.g. "https://xyzcompany.supabase.co"
+    const SUPABASE_ANON_KEY = ""; // e.g. "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
     const SUPABASE_ROW_ID = "net168techvip-live";
 
     const hasSupabaseConfig = Boolean(
@@ -147,11 +147,11 @@
     const INITIAL_USERS = [
       {
         id: "u-admin",
-        username: "adminsweetie",
-        password: "@151953",
-        fullName: "Net 168 Techvip",
+        username: "root",
+        password: "123",
+        fullName: "Net 168 System Director",
         email: "admin@net168techvip.com",
-        contact: "09064361465",
+        contact: "0906-436-1465",
         role: "admin",
         status: "PAID",
         sponsorUsername: null,
@@ -448,6 +448,7 @@
       const [isReferralLinkVisit, setIsReferralLinkVisit] = useState(false);
       const [activeTab, setActiveTab] = useState("overview");
       const [toast, setToast] = useState(null);
+      const [liveEventLog, setLiveEventLog] = useState([]);
 
       // Keep latest snapshot in ref so atomic saves never overwrite newer fields
       const stateRef = useRef({
@@ -478,6 +479,11 @@
           if (remoteData.users.length > prevUsers.length) {
             const newest = remoteData.users[remoteData.users.length - 1];
             const loggedInUser = prevUsers.find((u) => u.id === currentUid);
+            const alertText = `NEW SIGNUP: @${newest.username} (${newest.fullName}) via @${newest.sponsorUsername || "ROOT"}`;
+            setLiveEventLog((prev) => [
+              { id: `ev-${Date.now()}`, text: alertText, time: new Date().toLocaleTimeString() },
+              ...prev.slice(0, 9),
+            ]);
             if (loggedInUser && loggedInUser.role === "admin" && newest) {
               setToast({
                 message: `LIVE ALERT: New registration @${newest.username} (${newest.fullName}) under @${newest.sponsorUsername}!`,
@@ -512,13 +518,20 @@
         setLastSyncTime(new Date().toLocaleTimeString());
       };
 
-      // Broadcast full platform state to Supabase + localStorage immediately on any change
-      const broadcastPlatformUpdate = async (partialUpdate) => {
+      // Broadcast full platform state to Supabase + BroadcastChannel + localStorage immediately
+      const broadcastPlatformUpdate = async (partialUpdate, eventLabel = null) => {
         const nextSnapshot = {
           ...stateRef.current,
           ...partialUpdate,
         };
         stateRef.current = nextSnapshot;
+
+        if (eventLabel) {
+          setLiveEventLog((prev) => [
+            { id: `ev-${Date.now()}`, text: eventLabel, time: new Date().toLocaleTimeString() },
+            ...prev.slice(0, 9),
+          ]);
+        }
 
         try {
           localStorage.setItem("n168_live_config", JSON.stringify(nextSnapshot.config));
@@ -527,6 +540,14 @@
           localStorage.setItem("n168_live_payments", JSON.stringify(nextSnapshot.paymentMethods));
           localStorage.setItem("n168_live_tx", JSON.stringify(nextSnapshot.transactions));
           localStorage.setItem("n168_live_encash", JSON.stringify(nextSnapshot.encashments));
+        } catch {}
+
+        try {
+          if (typeof BroadcastChannel !== "undefined") {
+            const bc = new BroadcastChannel("net168_live_bus");
+            bc.postMessage({ snapshot: nextSnapshot, eventLabel });
+            bc.close();
+          }
         } catch {}
 
         setLastSyncTime(new Date().toLocaleTimeString());
@@ -592,41 +613,49 @@
               filter: `id=eq.${SUPABASE_ROW_ID}`,
             },
             (payload) => {
-              if (payload.new && payload.new.data) {
+              if (!isMounted) return;
+              if (payload && payload.new && payload.new.data) {
                 applyRemoteSnapshot(payload.new.data, currentUserId);
                 setSyncStatus("SUPABASE REALTIME LIVE");
               }
             }
           )
           .subscribe((status) => {
-            if (status === "SUBSCRIBED" && isMounted) {
+            if (isMounted && status === "SUBSCRIBED") {
               setSyncStatus("SUPABASE REALTIME LIVE");
             }
           });
 
-        // Near real-time 5-second background poll as safety net if WebSocket sleeps on mobile
-        const pollInterval = setInterval(async () => {
-          try {
-            const { data } = await supabaseClient
-              .from("platform_state")
-              .select("data")
-              .eq("id", SUPABASE_ROW_ID)
-              .single();
-            if (data && data.data && data.data.users) {
-              applyRemoteSnapshot(data.data, currentUserId);
-            }
-          } catch {}
-        }, 5000);
-
         return () => {
           isMounted = false;
-          clearInterval(pollInterval);
           supabaseClient.removeChannel(channel);
         };
       }, [currentUserId]);
 
-      // 2. CROSS-TAB BROWSER STORAGE LISTENER (INSTANT SYNC BETWEEN OPEN TABS)
+      // 2. CROSS-TAB BROADCAST CHANNEL & STORAGE LISTENER (INSTANT SYNC BETWEEN OPEN TABS)
       useEffect(() => {
+        let bc = null;
+        try {
+          if (typeof BroadcastChannel !== "undefined") {
+            bc = new BroadcastChannel("net168_live_bus");
+            bc.onmessage = (event) => {
+              if (event.data && event.data.snapshot) {
+                applyRemoteSnapshot(event.data.snapshot, currentUserId);
+                if (event.data.eventLabel) {
+                  setLiveEventLog((prev) => [
+                    {
+                      id: `ev-${Date.now()}`,
+                      text: event.data.eventLabel,
+                      time: new Date().toLocaleTimeString(),
+                    },
+                    ...prev.slice(0, 9),
+                  ]);
+                }
+              }
+            };
+          }
+        } catch {}
+
         const handleStorageSync = (e) => {
           if (!e.key || !e.newValue) return;
           try {
@@ -647,7 +676,10 @@
           } catch {}
         };
         window.addEventListener("storage", handleStorageSync);
-        return () => window.removeEventListener("storage", handleStorageSync);
+        return () => {
+          if (bc) bc.close();
+          window.removeEventListener("storage", handleStorageSync);
+        };
       }, [currentUserId]);
 
       useEffect(() => {
@@ -658,19 +690,28 @@
       const updateConfigLive = (updater) => {
         const next = typeof updater === "function" ? updater(config) : updater;
         setConfig(next);
-        broadcastPlatformUpdate({ config: next });
+        broadcastPlatformUpdate(
+          { config: next },
+          `ADMIN UPDATE: Rebates synced (₱${next.registrationFee} / ₱${next.directReferralBonus} / ₱${next.leadershipBonus} / ₱${next.unilevelTotalPool})`
+        );
       };
 
       const updatePaymentMethodsLive = (updater) => {
         const next = typeof updater === "function" ? updater(paymentMethods) : updater;
         setPaymentMethods(next);
-        broadcastPlatformUpdate({ paymentMethods: next });
+        broadcastPlatformUpdate(
+          { paymentMethods: next },
+          "ADMIN UPDATE: QR Payment Channels updated on all registration pages"
+        );
       };
 
       const updateCodesLive = (updater) => {
         const next = typeof updater === "function" ? updater(codes) : updater;
         setCodes(next);
-        broadcastPlatformUpdate({ codes: next });
+        broadcastPlatformUpdate(
+          { codes: next },
+          "VAULT SYNC: Slot codes updated across all accounts"
+        );
       };
 
       const updateEncashmentsLive = (updater) => {
@@ -857,11 +898,14 @@
         setTransactions(nextTransactions);
         if (codeUsed) setCodes(nextCodes);
 
-        broadcastPlatformUpdate({
-          users: updatedUsers,
-          transactions: nextTransactions,
-          codes: nextCodes,
-        });
+        broadcastPlatformUpdate(
+          {
+            users: updatedUsers,
+            transactions: nextTransactions,
+            codes: nextCodes,
+          },
+          `SLOT ACTIVATED: @${targetUser.username} upgraded to ${activationType} SLOT`
+        );
 
         return true;
       };
@@ -916,7 +960,10 @@
 
         const nextUsers = [...users, newUser];
         setUsers(nextUsers);
-        broadcastPlatformUpdate({ users: nextUsers });
+        broadcastPlatformUpdate(
+          { users: nextUsers },
+          `NEW SIGNUP: @${newUser.username} (${newUser.fullName}) via @${sponsorExists.username}`
+        );
 
         showToast(
           `Pre-registration complete for @${newUser.username}! Account is UNPAID (Pre-Reg) pending ₱168 activation.`
@@ -1359,6 +1406,7 @@
                   encashments={encashments}
                   setEncashments={updateEncashmentsLive}
                   transactions={transactions}
+                  liveEventLog={liveEventLog}
                   lastSyncTime={lastSyncTime}
                   syncStatus={syncStatus}
                   activateMemberAccount={activateMemberAccount}
@@ -3014,6 +3062,7 @@
       encashments,
       setEncashments,
       transactions,
+      liveEventLog = [],
       lastSyncTime,
       syncStatus,
       activateMemberAccount,
@@ -3205,6 +3254,21 @@
                 <p className="text-base font-black text-cyan-300">{totalFreeMembers}</p>
               </div>
             </div>
+
+            {liveEventLog.length > 0 && (
+              <div className="p-2.5 rounded-xl bg-slate-950/90 border border-emerald-500/30 space-y-1">
+                <div className="flex items-center justify-between text-[10px] font-bold text-emerald-300 uppercase tracking-wider">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                    <span>Live Registration & Sync Stream</span>
+                  </span>
+                  <span className="font-mono text-slate-400">{liveEventLog[0].time}</span>
+                </div>
+                <p className="text-[11px] font-mono text-cyan-200 truncate">
+                  {liveEventLog[0].text}
+                </p>
+              </div>
+            )}
 
             <div className="grid grid-cols-4 gap-1.5">
               {[
