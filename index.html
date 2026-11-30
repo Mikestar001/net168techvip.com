@@ -71,11 +71,26 @@
        ======================================================================== */
     const Icon = ({ name, className = "w-4 h-4" }) => {
       const svgHtml = useMemo(() => {
-        if (!window.lucide || !window.lucide.icons || !window.lucide.icons[name]) {
+        if (!window.lucide || !window.lucide.icons) {
           return '';
         }
+        // Convert kebab-case (e.g. "git-branch") to PascalCase ("GitBranch") for Lucide UMD
+        const pascalName = name
+          .split('-')
+          .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+          .join('');
+        const iconObj = window.lucide.icons[pascalName] || window.lucide.icons[name];
+        if (!iconObj) return '';
         try {
-          return window.lucide.icons[name].toSvg({ class: className });
+          if (typeof iconObj.toSvg === 'function') {
+            return iconObj.toSvg({ class: className });
+          }
+          if (typeof window.lucide.createElement === 'function') {
+            const el = window.lucide.createElement(iconObj);
+            el.setAttribute('class', className);
+            return el.outerHTML;
+          }
+          return '';
         } catch {
           return '';
         }
