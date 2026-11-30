@@ -74,7 +74,6 @@
         if (!window.lucide || !window.lucide.icons) {
           return '';
         }
-        // Convert kebab-case (e.g. "git-branch") to PascalCase ("GitBranch") for Lucide UMD
         const pascalName = name
           .split('-')
           .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
@@ -433,10 +432,10 @@
       );
       const [authView, setAuthView] = useState('login');
       const [prefilledSponsor, setPrefilledSponsor] = useState('');
+      const [isReferralLinkVisit, setIsReferralLinkVisit] = useState(false);
       const [activeTab, setActiveTab] = useState('overview');
       const [toast, setToast] = useState(null);
 
-      // Helper to push state to Firestore when live cloud is configured
       const syncToCloud = async (collectionName, docId, payload) => {
         if (!fbDb || !cloudConnected) return;
         try {
@@ -453,7 +452,6 @@
         }
       };
 
-      // Initialize real-time multi-device Firestore listeners
       useEffect(() => {
         if (!fbAuth || !fbDb) return;
 
@@ -596,6 +594,7 @@
           const params = new URLSearchParams(window.location.search);
           const ref = params.get('ref');
           if (ref) {
+            setIsReferralLinkVisit(true);
             if (ref.trim().toLowerCase() === 'root' && hasEncodedNonRootAdminOrMember) {
               setPrefilledSponsor(defaultPublicSponsor);
             } else {
@@ -732,7 +731,6 @@
           setTransactions((prev) => [...newTransactions, ...prev]);
         }
 
-        // Persist modified users & commission transactions to cloud
         updatedUsers.forEach((u) => {
           const orig = users.find((o) => o.id === u.id);
           if (orig && JSON.stringify(orig) !== JSON.stringify(u)) {
@@ -801,9 +799,14 @@
       };
 
       const handleLogin = (usernameInput, passwordInput) => {
+        const cleanLogin = usernameInput.trim().toLowerCase();
+        if (cleanLogin === 'root' && isReferralLinkVisit) {
+          showToast('System @root login is disabled on shared referral links.', 'error');
+          return;
+        }
         const found = users.find(
           (u) =>
-            u.username.toLowerCase() === usernameInput.trim().toLowerCase() &&
+            u.username.toLowerCase() === cleanLogin &&
             u.password === passwordInput
         );
         if (!found) {
@@ -1383,38 +1386,6 @@
               >
                 ACCESS DASHBOARD
               </button>
-
-              <div className="pt-3 border-t border-slate-800/80">
-                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                  Quick Tap Demo Accounts (Password: 123)
-                </p>
-                <div className="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onLogin('juan168', '123')}
-                    className="p-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition"
-                  >
-                    <div className="text-[10px] font-bold text-emerald-400">PAID MEMBER</div>
-                    <div className="text-xs font-mono text-white truncate">@juan168</div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onLogin('pedro_biz', '123')}
-                    className="p-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition"
-                  >
-                    <div className="text-[10px] font-bold text-amber-400">PRE-REG</div>
-                    <div className="text-xs font-mono text-white truncate">@pedro_biz</div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onLogin('root', '123')}
-                    className="p-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-cyan-500/30 text-left transition"
-                  >
-                    <div className="text-[10px] font-bold text-cyan-400">ADMIN CORE</div>
-                    <div className="text-xs font-mono text-white truncate">@root</div>
-                  </button>
-                </div>
-              </div>
             </form>
           ) : (
             <form onSubmit={handleRegSubmit} className="space-y-3">
