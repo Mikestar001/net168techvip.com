@@ -1,48 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Net 168 Techcom | ₱168 10-Level Affiliate Network</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2306b6d4'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='14' fill='%23050811'%3E168%3C/text%3E%3C/svg%3E" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-
-  <!-- React 18 & HTM (Zero-Babel Native Browser Rendering — Instant Load) -->
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
-
-  <!-- Supabase JS v2 (Multi-Device Realtime Sync) -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #050811;
-      color: #f1f5f9;
-    }
-    .font-mono {
-      font-family: 'JetBrains Mono', monospace;
-    }
-  </style>
-</head>
-<body class="bg-[#050811] text-slate-100 antialiased">
-  <div id="root">
-    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:#22d3ee;font-family:monospace;font-size:13px;letter-spacing:0.15em;">
-      INITIALIZING NET 168 TECHCOM...
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      const { useState, useEffect, useMemo, useRef } = React;
+<!-- ... existing code ... -->
+      const { useState, useEffect, useMemo, useRef, useCallback } = React;
       const html = htm.bind(React.createElement);
 
       /* ==========================================================================
@@ -70,470 +27,414 @@
       } catch (sbErr) {
         console.warn("Supabase client skipped:", sbErr);
       }
+
+      const LOCAL_STORAGE_KEY = "net168_techcom_live_state_v2";
 // ... existing code ... -->
-      const CyberQRCode = ({ seed = "NET168", label = "SCAN TO PAY", customUrl = "" }) => {
-        if (customUrl && customUrl.trim() !== "") {
-          return html`
-            <div className="flex flex-col items-center justify-center p-2.5 bg-white rounded-xl border-2 border-cyan-400/50 shadow-lg shrink-0">
-              <img
-                src=${customUrl}
-                alt=${label}
-                className="w-24 h-24 object-contain rounded-lg"
-                onError=${(e) => {
-                  e.target.style.display = "none";
-                }}
-              />
-              <span className="mt-1 text-[9px] font-bold tracking-widest text-slate-800 uppercase">
-                ${label}
-              </span>
-            </div>
-          `;
-        }
+      function App() {
+        const [cloudReady, setCloudReady] = useState(false);
+        const [isSyncing, setIsSyncing] = useState(false);
+        const [lastSyncTime, setLastSyncTime] = useState(null);
 
-        const size = 21;
-        const hash = seed.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-        const cells = [];
+        const [config, setConfig] = useState(INITIAL_CONFIG);
+        const [users, setUsers] = useState(INITIAL_USERS);
+        const [codes, setCodes] = useState(INITIAL_CODES);
+        const [paymentMethods, setPaymentMethods] = useState(INITIAL_PAYMENT_METHODS);
+        const [transactions, setTransactions] = useState(INITIAL_TRANSACTIONS);
+        const [encashments, setEncashments] = useState(INITIAL_ENCASHMENTS);
 
-        for (let r = 0; r < size; r++) {
-          for (let c = 0; c < size; c++) {
-            const isTopLeft = r < 7 && c < 7;
-            const isTopRight = r < 7 && c >= size - 7;
-            const isBottomLeft = r >= size - 7 && c < 7;
+        const [currentUserId, setCurrentUserId] = useState(null);
+        const [authView, setAuthView] = useState("login");
+        const [prefilledSponsor, setPrefilledSponsor] = useState("");
+        const [isReferralLinkVisit, setIsReferralLinkVisit] = useState(false);
+        const [activeTab, setActiveTab] = useState("overview");
+        const [toast, setToast] = useState(null);
 
-            let filled = false;
-            if (isTopLeft || isTopRight || isBottomLeft) {
-              const lr = isBottomLeft ? r - (size - 7) : r;
-              const lc = isTopRight ? c - (size - 7) : c;
-              if (lr === 0 || lr === 6 || lc === 0 || lc === 6) filled = true;
-              else if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) filled = true;
-            } else {
-              filled = (r * 17 + c * 31 + hash) % 5 < 2;
-            }
-
-            if (filled) {
-              cells.push(
-                html`<rect key=${r + "-" + c} x=${c} y=${r} width=${1} height=${1} fill="#090d16" />`
-              );
-            }
-          }
-        }
-
-        return html`
-          <div className="flex flex-col items-center justify-center p-2.5 bg-white rounded-xl border-2 border-cyan-400/60 shadow-[0_0_20px_rgba(6,182,212,0.25)] shrink-0">
-            <svg viewBox="0 0 21 21" className="w-24 h-24">
-              <rect width=${21} height=${21} fill="#ffffff" />
-              ${cells}
-            </svg>
-            <span className="mt-1 text-[9px] font-extrabold tracking-widest text-slate-900 uppercase">
-              ${label}
-            </span>
-          </div>
-        `;
-      };
-// ... existing code ... -->
-      /* ==========================================================================
-         4. TOAST NOTIFICATION BANNER
-         ========================================================================== */
-      function ToastBanner({ toast, onClose }) {
-        const isError = toast.type === "error";
-        const boxClass =
-          "flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl " +
-          (isError
-            ? "bg-rose-950/95 border-rose-500/60 text-rose-100"
-            : "bg-slate-900/95 border-cyan-400/60 text-cyan-100");
-        return html`
-          <div className="fixed top-4 left-4 right-4 z-50 max-w-md mx-auto">
-            <div className=${boxClass}>
-              <span className="text-xs font-semibold">${toast.message}</span>
-              <button
-                type="button"
-                onClick=${onClose}
-                className="text-slate-400 hover:text-white font-bold text-xs"
-              >
-                ✕
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
-      /* ==========================================================================
-         5. AUTH PORTAL (LOGIN + PRE-REGISTRATION — NO DEMO ACCOUNT BUTTONS)
-         ========================================================================== */
-      function AuthPortal({
-        authView,
-        setAuthView,
-        prefilledSponsor,
-        hasEncodedNonRootAdminOrMember,
-        config,
-        paymentMethods,
-        onLogin,
-        onRegister,
-      }) {
-        const [loginUsername, setLoginUsername] = useState("");
-        const [loginPassword, setLoginPassword] = useState("");
-        const [showPass, setShowPass] = useState(false);
-
-        const [fullName, setFullName] = useState("");
-        const [email, setEmail] = useState("");
-        const [contact, setContact] = useState("");
-        const [regUsername, setRegUsername] = useState("");
-        const [regPassword, setRegPassword] = useState("");
-        const [sponsorUsername, setSponsorUsername] = useState(prefilledSponsor || "");
-        const [referenceNumber, setReferenceNumber] = useState("");
-        const [selectedPmId, setSelectedPmId] = useState(paymentMethods[0]?.id || "");
+        const stateRef = useRef({
+          config: INITIAL_CONFIG,
+          users: INITIAL_USERS,
+          codes: INITIAL_CODES,
+          paymentMethods: INITIAL_PAYMENT_METHODS,
+          transactions: INITIAL_TRANSACTIONS,
+          encashments: INITIAL_ENCASHMENTS,
+        });
 
         useEffect(() => {
-          if (prefilledSponsor !== undefined) setSponsorUsername(prefilledSponsor);
-        }, [prefilledSponsor]);
+          stateRef.current = {
+            config,
+            users,
+            codes,
+            paymentMethods,
+            transactions,
+            encashments,
+          };
+        }, [config, users, codes, paymentMethods, transactions, encashments]);
 
-        const activePayments = paymentMethods.filter((pm) => pm.active);
-        const selectedPayment =
-          activePayments.find((pm) => pm.id === selectedPmId) || activePayments[0];
+        const applySnapshotData = useCallback((data) => {
+          if (!data || typeof data !== "object") return;
+          if (data.config) setConfig(data.config);
+          if (Array.isArray(data.users) && data.users.length > 0) setUsers(data.users);
+          if (Array.isArray(data.codes)) setCodes(data.codes);
+          if (Array.isArray(data.paymentMethods) && data.paymentMethods.length > 0) {
+            setPaymentMethods(data.paymentMethods);
+          }
+          if (Array.isArray(data.transactions)) setTransactions(data.transactions);
+          if (Array.isArray(data.encashments)) setEncashments(data.encashments);
+          setLastSyncTime(new Date());
+          try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
+          } catch {}
+        }, []);
 
-        const handleLoginSubmit = (e) => {
-          e.preventDefault();
-          onLogin(loginUsername, loginPassword);
+        const fetchLatestFromCloud = useCallback(async () => {
+          if (!supabaseClient) return null;
+          try {
+            const { data, error } = await supabaseClient
+              .from("platform_state")
+              .select("data")
+              .eq("id", SUPABASE_ROW_ID)
+              .maybeSingle();
+
+            if (!error && data && data.data && Object.keys(data.data).length > 0) {
+              applySnapshotData(data.data);
+              return data.data;
+            }
+          } catch (err) {
+            console.warn("Cloud fetch skipped:", err);
+          }
+          return null;
+        }, [applySnapshotData]);
+
+        const pushStateEverywhere = useCallback(async (partialOverrides = {}) => {
+          const mergedPayload = {
+            ...stateRef.current,
+            ...partialOverrides,
+          };
+
+          applySnapshotData(mergedPayload);
+
+          if (supabaseClient) {
+            setIsSyncing(true);
+            try {
+              await supabaseClient.from("platform_state").upsert({
+                id: SUPABASE_ROW_ID,
+                data: mergedPayload,
+                updated_at: new Date().toISOString(),
+              });
+            } catch (err) {
+              console.error("Supabase sync error:", err);
+            } finally {
+              setIsSyncing(false);
+            }
+          }
+        }, [applySnapshotData]);
+
+        useEffect(() => {
+          let channel = null;
+          let pollTimer = null;
+
+          const initLoad = async () => {
+            try {
+              const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
+              if (cached) {
+                const parsed = JSON.parse(cached);
+                applySnapshotData(parsed);
+              }
+            } catch {}
+
+            if (supabaseClient) {
+              const cloudData = await fetchLatestFromCloud();
+              if (!cloudData) {
+                await pushStateEverywhere(stateRef.current);
+              }
+
+              channel = supabaseClient
+                .channel("net168-realtime-sync")
+                .on(
+                  "postgres_changes",
+                  {
+                    event: "*",
+                    schema: "public",
+                    table: "platform_state",
+                    filter: "id=eq." + SUPABASE_ROW_ID,
+                  },
+                  (payload) => {
+                    if (payload && payload.new && payload.new.data) {
+                      applySnapshotData(payload.new.data);
+                    }
+                  }
+                )
+                .subscribe();
+
+              pollTimer = setInterval(() => {
+                fetchLatestFromCloud();
+              }, 5000);
+            }
+
+            setCloudReady(true);
+          };
+
+          initLoad();
+
+          return () => {
+            if (channel && supabaseClient) {
+              supabaseClient.removeChannel(channel);
+            }
+            if (pollTimer) clearInterval(pollTimer);
+          };
+        }, [applySnapshotData, fetchLatestFromCloud, pushStateEverywhere]);
+// ... existing code ... -->
+        const handleRegisterUser = async ({
+          fullName,
+          email,
+          contact,
+          username,
+          password,
+          sponsorUsername,
+          referenceNumber,
+        }) => {
+          const latestCloud = await fetchLatestFromCloud();
+          const currentUsersList = (latestCloud && latestCloud.users) || stateRef.current.users;
+
+          const cleanUser = username.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+          if (!cleanUser || cleanUser.length < 3) {
+            showToast("Username must be at least 3 alphanumeric characters.", "error");
+            return false;
+          }
+          if (currentUsersList.some((u) => u.username.toLowerCase() === cleanUser)) {
+            showToast('Username "@' + cleanUser + '" is already taken.', "error");
+            return false;
+          }
+
+          const hasNonRoot = currentUsersList.some(
+            (u) =>
+              u.username.toLowerCase() !== "root" &&
+              (u.role === "admin" || u.status === "PAID" || u.status === "FREE")
+          );
+          const fallbackSponsor = !hasNonRoot
+            ? "root"
+            : currentUsersList.find(
+                (u) => u.username.toLowerCase() !== "root" && u.status !== "UNPAID"
+              )?.username || "";
+
+          const cleanSponsor = (sponsorUsername || fallbackSponsor).trim().toLowerCase();
+          if (cleanSponsor === "root" && hasNonRoot) {
+            showToast(
+              "The @root system account is disabled for public sign-ups. Use a member sponsor.",
+              "error"
+            );
+            return false;
+          }
+
+          const sponsorExists = currentUsersList.find(
+            (u) => u.username.toLowerCase() === cleanSponsor
+          );
+          if (!sponsorExists) {
+            showToast('Sponsor "@' + cleanSponsor + '" does not exist.', "error");
+            return false;
+          }
+
+          const newUser = {
+            id: "u-" + Date.now(),
+            username: cleanUser,
+            password: password.trim(),
+            fullName: fullName.trim(),
+            email: email.trim(),
+            contact: contact.trim(),
+            role: "member",
+            status: "UNPAID",
+            sponsorUsername: sponsorExists.username,
+            availableWallet: 0,
+            heldWallet: 0,
+            totalEarned: 0,
+            referenceNumber: referenceNumber ? referenceNumber.trim() : "",
+            joinedAt: new Date().toISOString(),
+          };
+
+          const updatedUsersList = [...currentUsersList, newUser];
+          await pushStateEverywhere({ users: updatedUsersList });
+
+          showToast(
+            "Pre-registration complete for @" +
+              newUser.username +
+              "! Visible immediately to Admin & @" +
+              sponsorExists.username +
+              "."
+          );
+          return newUser;
         };
+// ... existing code ... -->
+        const activateMemberAccount = async (
+          targetUsername,
+          activationType = "PAID",
+          codeUsed = null,
+          updatedCodesOverride = null
+        ) => {
+          const latestCloud = await fetchLatestFromCloud();
+          const baseUsers = (latestCloud && latestCloud.users) || stateRef.current.users;
+          const baseConfig = (latestCloud && latestCloud.config) || stateRef.current.config;
+          const baseTransactions =
+            (latestCloud && latestCloud.transactions) || stateRef.current.transactions;
 
-        const handleRegSubmit = (e) => {
-          e.preventDefault();
-          onRegister({
-            fullName,
-            email,
-            contact,
-            username: regUsername,
-            password: regPassword,
-            sponsorUsername,
-            referenceNumber,
+          const targetUser = baseUsers.find(
+            (u) => u.username.toLowerCase() === targetUsername.toLowerCase()
+          );
+          if (!targetUser) {
+            showToast("Member username not found.", "error");
+            return false;
+          }
+          if (targetUser.status !== "UNPAID") {
+            showToast(
+              "Account @" + targetUser.username + " is already active (" + targetUser.status + ").",
+              "error"
+            );
+            return false;
+          }
+
+          let updatedUsers = baseUsers.map((u) => {
+            if (u.id === targetUser.id) {
+              const unlockedAmount = activationType === "PAID" ? u.heldWallet : 0;
+              return {
+                ...u,
+                status: activationType,
+                availableWallet: u.availableWallet + unlockedAmount,
+                heldWallet: activationType === "PAID" ? 0 : u.heldWallet,
+                referenceNumber: codeUsed
+                  ? "CODE:" + codeUsed
+                  : u.referenceNumber || "ADMIN-" + activationType,
+              };
+            }
+            return { ...u };
           });
+
+          const newTransactions = [];
+
+          if (activationType === "PAID" && targetUser.heldWallet > 0) {
+            newTransactions.push({
+              id: "tx-" + Date.now() + "-unlock",
+              username: targetUser.username,
+              type: "WALLET_UNLOCKED",
+              amount: targetUser.heldWallet,
+              status: "CREDITED",
+              description:
+                "Held wallet released upon Paid Slot activation (" +
+                formatPHP(targetUser.heldWallet) +
+                ")",
+              createdAt: new Date().toISOString(),
+            });
+          }
+
+          if (activationType === "PAID") {
+            const levelCount = baseConfig.unilevelEndLevel - baseConfig.unilevelStartLevel + 1;
+            const unilevelPerLevel = levelCount > 0 ? baseConfig.unilevelTotalPool / levelCount : 0;
+
+            let currentSponsorUsername = targetUser.sponsorUsername;
+            let level = 1;
+
+            while (currentSponsorUsername && level <= baseConfig.unilevelEndLevel) {
+              const sponsorIndex = updatedUsers.findIndex(
+                (u) => u.username.toLowerCase() === currentSponsorUsername.toLowerCase()
+              );
+              if (sponsorIndex === -1) break;
+
+              const sponsor = updatedUsers[sponsorIndex];
+              let bonusAmount = 0;
+              let bonusType = "";
+              let bonusLabel = "";
+
+              if (level === 1) {
+                bonusAmount = Number(baseConfig.directReferralBonus);
+                bonusType = "DIRECT_REFERRAL";
+                bonusLabel = "Direct Referral Bonus (Level 1) from @" + targetUser.username;
+              } else if (level === 2) {
+                bonusAmount = Number(baseConfig.leadershipBonus);
+                bonusType = "LEADERSHIP_BONUS";
+                bonusLabel = "Leadership Indirect Bonus (Level 2) from @" + targetUser.username;
+              } else if (
+                level >= baseConfig.unilevelStartLevel &&
+                level <= baseConfig.unilevelEndLevel
+              ) {
+                bonusAmount = Number(unilevelPerLevel);
+                bonusType = "UNILEVEL_BONUS";
+                bonusLabel = "Unilevel Bonus (Level " + level + ") from @" + targetUser.username;
+              }
+
+              if (bonusAmount > 0) {
+                const isSponsorPaidOrFree = sponsor.status === "PAID" || sponsor.status === "FREE";
+
+                updatedUsers[sponsorIndex] = {
+                  ...sponsor,
+                  availableWallet: isSponsorPaidOrFree
+                    ? sponsor.availableWallet + bonusAmount
+                    : sponsor.availableWallet,
+                  heldWallet: !isSponsorPaidOrFree
+                    ? sponsor.heldWallet + bonusAmount
+                    : sponsor.heldWallet,
+                  totalEarned: sponsor.totalEarned + bonusAmount,
+                };
+
+                newTransactions.push({
+                  id: "tx-" + Date.now() + "-L" + level + "-" + sponsor.username,
+                  username: sponsor.username,
+                  type: bonusType,
+                  amount: bonusAmount,
+                  status: isSponsorPaidOrFree ? "CREDITED" : "HELD",
+                  description: isSponsorPaidOrFree
+                    ? bonusLabel
+                    : bonusLabel + " [HELD — Activate Paid Slot to encash]",
+                  createdAt: new Date().toISOString(),
+                });
+              }
+
+              currentSponsorUsername = sponsor.sponsorUsername;
+              level++;
+            }
+          }
+
+          const nextTransactions = [...newTransactions, ...baseTransactions];
+          const payloadToSave = {
+            users: updatedUsers,
+            transactions: nextTransactions,
+          };
+          if (updatedCodesOverride) {
+            payloadToSave.codes = updatedCodesOverride;
+          }
+
+          await pushStateEverywhere(payloadToSave);
+          return true;
         };
-
-        return html`
-          <div className="rounded-3xl bg-slate-900/90 backdrop-blur-xl border border-cyan-500/30 p-5 shadow-[0_0_40px_rgba(6,182,212,0.14)]">
-            <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-950 border border-slate-800 mb-5">
-              <button
-                type="button"
-                onClick=${() => setAuthView("login")}
-                className=${"py-2.5 rounded-xl text-xs font-bold transition " +
-                (authView === "login"
-                  ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg"
-                  : "text-slate-400 hover:text-white")}
-              >
-                Member Log In
-              </button>
-              <button
-                type="button"
-                onClick=${() => setAuthView("register")}
-                className=${"py-2.5 rounded-xl text-xs font-bold transition " +
-                (authView === "register"
-                  ? "bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 shadow-lg"
-                  : "text-slate-400 hover:text-white")}
-              >
-                Pre-Register (₱${config.registrationFee})
-              </button>
-            </div>
 // ... existing code ... -->
-                    ${activePayments.length > 0 &&
-                    html`
-                      <div className="rounded-2xl bg-slate-950/90 border border-slate-800 p-3 space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold text-slate-200">
-                            Pay ₱${config.registrationFee} Online (Optional)
-                          </span>
-                          <div className="flex gap-1">
-                            ${activePayments.map(
-                              (pm) => html`
-                                <button
-                                  key=${pm.id}
-                                  type="button"
-                                  onClick=${() => setSelectedPmId(pm.id)}
-                                  className=${"px-2 py-1 rounded-lg text-[10px] font-bold transition " +
-                                  (selectedPayment?.id === pm.id
-                                    ? "bg-cyan-500 text-slate-950"
-                                    : "bg-slate-800 text-slate-300")}
-                                >
-                                  ${pm.name}
-                                </button>
-                              `
-                            )}
-                          </div>
-                        </div>
-
-                        ${selectedPayment &&
-                        html`
-                          <div className="flex items-center gap-3 pt-1">
-                            <${CyberQRCode}
-                              seed=${selectedPayment.name + "-" + selectedPayment.accountNumber}
-                              label=${selectedPayment.name}
-                              customUrl=${selectedPayment.customQrUrl}
-                            />
-                            <div className="flex-1 space-y-1 text-xs min-w-0">
-// ... existing code ... -->
-                              <div className="text-right shrink-0">
-                                <span
-                                  className=${"text-xs font-black " +
-                                  (tx.status === "HELD" ? "text-amber-400" : "text-emerald-400")}
-                                >
-                                  +${formatPHP(tx.amount)}
-                                </span>
-                                <div className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                                  ${tx.status}
-                                </div>
-                              </div>
-                            </div>
-                          `
-                        )}
-                      </div>
-                    `}
-              </div>
-            </div>
-          </div>
-        `;
-      }
-// ... existing code ... -->
-          return html`
-            <div key=${nodeUser.id} className="select-none">
-              <div
-                className=${"rounded-2xl border p-3 transition-all " +
-                (relativeLevel === 0
-                  ? "bg-gradient-to-r from-cyan-500/20 via-blue-500/15 to-emerald-500/20 border-cyan-400/60 shadow-[0_0_20px_rgba(6,182,212,0.18)]"
-                  : matchesSearch
-                  ? "bg-cyan-950/60 border-cyan-400 shadow-lg"
-                  : "bg-slate-950/90 border-slate-800 hover:border-cyan-500/40")}
-              >
-                <div className="flex items-center justify-between gap-2">
-// ... existing code ... -->
-                  <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await fetchLatestFromCloud();
+                      showToast(
+                        supabaseClient
+                          ? "Synced latest registrations & rebates from Cloud!"
+                          : "Local mode active — paste Supabase URL & Key for multi-device sync."
+                      );
+                    }}
+                    title="Sync latest downlines & rebates across all devices"
+                    className=${"inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[10px] font-bold transition " +
+                    (supabaseClient
+                      ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20"
+                      : "bg-amber-500/10 border-amber-500/30 text-amber-300")}
+                  >
                     <span
-                      className=${"px-2 py-0.5 rounded-md text-[9px] font-black uppercase " +
-                      (nodeUser.status === "PAID"
-                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                        : nodeUser.status === "FREE"
-                        ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
-                        : "bg-amber-500/20 text-amber-300 border border-amber-500/30")}
-                    >
-                      ${nodeUser.status === "PAID"
-                        ? "Paid"
-                        : nodeUser.status === "FREE"
-                        ? "Free"
-                        : "Pre-Reg"}
+                      className=${"w-1.5 h-1.5 rounded-full " +
+                      (supabaseClient ? "bg-emerald-400 animate-pulse" : "bg-amber-400")}
+                    />
+                    <span>
+                      {isSyncing
+                        ? "SYNCING..."
+                        : supabaseClient
+                        ? "CLOUD LIVE"
+                        : "LOCAL ONLY"}
                     </span>
-// ... existing code ... -->
-                <div className="flex p-1 rounded-xl bg-slate-950 border border-slate-800 shrink-0">
-                  <button
-                    type="button"
-                    onClick=${() => setViewMode("tree")}
-                    className=${"px-2.5 py-1 rounded-lg text-[11px] font-bold transition " +
-                    (viewMode === "tree"
-                      ? "bg-cyan-500 text-slate-950"
-                      : "text-slate-400 hover:text-white")}
-                  >
-                    Tree
                   </button>
                   <button
                     type="button"
-                    onClick=${() => setViewMode("tiers")}
-                    className=${"px-2.5 py-1 rounded-lg text-[11px] font-bold transition " +
-                    (viewMode === "tiers"
-                      ? "bg-cyan-500 text-slate-950"
-                      : "text-slate-400 hover:text-white")}
-                  >
-                    Levels 1–10
-                  </button>
-                </div>
-              </div>
-
-              ${lineagePath.length > 1 &&
-              html`
-                <div className="flex items-center gap-1 flex-wrap p-2.5 rounded-xl bg-slate-950/90 border border-cyan-500/20 text-[11px]">
-                  ${lineagePath.map(
-                    (crumb, idx) => html`
-                      <span key=${crumb.id} className="inline-flex items-center gap-1">
-                        ${idx > 0 && html`<span className="text-slate-600">›</span>`}
-                        <button
-                          type="button"
-                          onClick=${() => setFocusedUsername(crumb.username)}
-                          className=${"font-mono px-1.5 py-0.5 rounded transition " +
-                          (idx === lineagePath.length - 1
-                            ? "bg-cyan-500/20 text-cyan-300 font-bold"
-                            : "text-slate-400 hover:text-white")}
-                        >
-                          @${crumb.username}
-                        </button>
-                      </span>
-                    `
-                  )}
-                </div>
-              `}
-// ... existing code ... -->
-                                        <span
-                                          className=${"px-2 py-0.5 rounded-md text-[9px] font-black uppercase " +
-                                          (member.status === "PAID"
-                                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                                            : member.status === "FREE"
-                                            ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
-                                            : "bg-amber-500/20 text-amber-300 border border-amber-500/30")}
-                                        >
-                                          ${member.status === "PAID"
-                                            ? "Paid"
-                                            : member.status === "FREE"
-                                            ? "Free"
-                                            : "Pre-Reg"}
-                                        </span>
-                                      </button>
-                                    `
-                                  )}
-                                </div>
-                              `}
-                        </div>
-                      `;
-                    })}
-                </div>
-              `}
-            </div>
-// ... existing code ... -->
-                                  <span
-                                    className=${"px-1.5 py-0.5 rounded text-[9px] font-black uppercase " +
-                                    (c.type === "PAID"
-                                      ? "bg-emerald-500/20 text-emerald-300"
-                                      : "bg-cyan-500/20 text-cyan-300")}
-                                  >
-                                    ${c.type}
-                                  </span>
-                                </div>
-// ... existing code ... -->
-              <div
-                className=${"p-3 rounded-xl border " +
-                (windowStatus.isOpen
-                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-200"
-                  : "bg-rose-500/10 border-rose-500/30 text-rose-200")}
-              >
-                <p className="text-[11px] font-black uppercase tracking-wide">
-                  ${windowStatus.label}
-                </p>
-                <p className="text-[10px] opacity-85">${windowStatus.detail}</p>
-              </div>
-// ... existing code ... -->
-                            <span
-                              className=${"px-2 py-0.5 rounded-full text-[9px] font-black uppercase " +
-                              (enc.status === "APPROVED"
-                                ? "bg-emerald-500/20 text-emerald-300"
-                                : "bg-amber-500/20 text-amber-300")}
-                            >
-                              ${enc.status}
-                            </span>
-                          </div>
-                        `
-                      )}
-                    </div>
-                  `}
-            </div>
-          </div>
-        `;
-      }
-// ... existing code ... -->
-                ${[
-                  { id: "members", label: "Members" },
-                  { id: "codes", label: "Codes" },
-                  { id: "rebates", label: "Rebates" },
-                  { id: "payments", label: "QR Pay" },
-                ].map(
-                  (t) => html`
-                    <button
-                      key=${t.id}
-                      type="button"
-                      onClick=${() => setAdminSubTab(t.id)}
-                      className=${"py-2 rounded-xl text-[11px] font-bold transition " +
-                      (adminSubTab === t.id
-                        ? "bg-cyan-500 text-slate-950"
-                        : "bg-slate-950 text-slate-400 hover:text-white border border-slate-800")}
-                    >
-                      ${t.label}
-                    </button>
-                  `
-                )}
-              </div>
-            </div>
-// ... existing code ... -->
-                            <span
-                              className=${"px-2 py-0.5 rounded-md text-[9px] font-black uppercase shrink-0 " +
-                              (u.status === "PAID"
-                                ? "bg-emerald-500/20 text-emerald-300"
-                                : u.status === "FREE"
-                                ? "bg-cyan-500/20 text-cyan-300"
-                                : "bg-amber-500/20 text-amber-300")}
-                            >
-                              ${u.status}
-                            </span>
-                          </div>
-// ... existing code ... -->
-                        <span
-                          className=${"px-2 py-0.5 rounded text-[9px] font-black uppercase " +
-                          (c.status === "AVAILABLE"
-                            ? "bg-emerald-500/20 text-emerald-300"
-                            : "bg-slate-800 text-slate-500")}
-                        >
-                          ${c.status}
-                        </span>
-                      </div>
-                    `
-                  )}
-                </div>
-              </div>
-            `}
-// ... existing code ... -->
-                          <button
-                            type="button"
-                            onClick=${async () => {
-                              await setPaymentMethods((prev) =>
-                                prev.map((item) =>
-                                  item.id === pm.id ? { ...item, active: !item.active } : item
-                                )
-                              );
-                            }}
-                            className=${"px-2 py-0.5 rounded text-[10px] font-bold " +
-                            (pm.active
-                              ? "bg-emerald-500/20 text-emerald-300"
-                              : "bg-slate-800 text-slate-500")}
-                          >
-                            ${pm.active ? "ACTIVE" : "HIDDEN"}
-                          </button>
-                        </div>
-// ... existing code ... -->
-                        <div className="flex items-center gap-3 pt-1">
-                          <${CyberQRCode}
-                            seed=${pm.name + "-" + pm.accountNumber}
-                            label=${pm.name}
-                            customUrl=${pm.customQrUrl}
-                          />
-                          <div className="flex-1 space-y-2">
-// ... existing code ... -->
-                      <span
-                        className=${"px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider shrink-0 " +
-                        (currentUser.status === "PAID"
-                          ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                          : currentUser.status === "FREE"
-                          ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
-                          : "bg-amber-500/20 text-amber-300 border border-amber-500/40")}
-                      >
-                        ${currentUser.status === "PAID"
-                          ? "Paid"
-                          : currentUser.status === "FREE"
-                          ? "Free"
-                          : "Pre-Reg"}
-                      </span>
-                    </div>
-                    <p className="text-[11px] font-mono text-slate-400 truncate">
-                      @${currentUser.username}{" "}
-                      <span className="hidden sm:inline">• ${currentUser.fullName}</span>
-                    </p>
-                  </div>
-                </div>
-// ... existing code ... -->
-                  <button
-                    type="button"
-                    onClick=${async () => {
+                    onClick={async () => {
                       const nextConfig = {
                         ...config,
                         simulateTuesdayWindow: !config.simulateTuesdayWindow,
@@ -547,80 +448,19 @@
                       : "bg-slate-900 border-slate-700 text-slate-400")}
                   >
                     <span className="lg:hidden">
-                      ${encashmentStatus.isOpen ? "Tue Open" : "Tue Lock"}
+                      {encashmentStatus.isOpen ? "Tue Open" : "Tue Lock"}
                     </span>
                     <span className="hidden lg:inline">
-                      ${encashmentStatus.isOpen ? "Tuesday Window: OPEN" : "Tuesday Window: LOCKED"}
+                      {encashmentStatus.isOpen ? "Tuesday Window: OPEN" : "Tuesday Window: LOCKED"}
                     </span>
                   </button>
-// ... existing code ... -->
-                  <nav className="space-y-1.5">
-                    ${navItems.map((tab) => {
-                      const active = activeTab === tab.id;
-                      return html`
-                        <button
-                          key=${tab.id}
-                          type="button"
-                          onClick=${() => setActiveTab(tab.id)}
-                          className=${"w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all " +
-                          (active
-                            ? "bg-gradient-to-r from-cyan-500/25 to-emerald-500/20 text-cyan-300 border border-cyan-400/40 shadow-[0_0_15px_rgba(6,182,212,0.15)]"
-                            : "text-slate-400 hover:text-white hover:bg-slate-800/70")}
-                        >
-                          <span>${tab.desktopLabel}</span>
-                          ${tab.id === "admin" &&
-                          html`
-                            <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-black">
-                              LIVE
-                            </span>
-                          `}
-                        </button>
-                      `;
-                    })}
-                  </nav>
-// ... existing code ... -->
-            <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-cyan-500/25">
-              <div className="max-w-lg mx-auto px-2 py-2 flex items-center justify-around">
-                ${navItems.map((tab) => {
-                  const active = activeTab === tab.id;
-                  return html`
-                    <button
-                      key=${tab.id}
-                      type="button"
-                      onClick=${() => setActiveTab(tab.id)}
-                      className=${"flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all " +
-                      (active
-                        ? "bg-gradient-to-b from-cyan-500/20 to-emerald-500/20 text-cyan-300 border border-cyan-400/40"
-                        : "text-slate-400 hover:text-slate-200")}
-                    >
-                      <span className="text-[11px] font-bold">${tab.label}</span>
-                    </button>
-                  `;
-                })}
-              </div>
-            </nav>
-          </div>
-        `;
-      }
 
-      const rootEl = document.getElementById("root");
-      if (rootEl) {
-        if (!window.React || !window.ReactDOM || !window.htm) {
-          rootEl.innerHTML =
-            '<div style="padding:24px;color:#fda4af;font-family:monospace;text-align:center;">CDN scripts failed to load. Please refresh the page.</div>';
-        } else {
-          try {
-            ReactDOM.createRoot(rootEl).render(html`<${App} />`);
-          } catch (renderErr) {
-            console.error("Render error:", renderErr);
-            rootEl.innerHTML =
-              '<div style="padding:24px;color:#fda4af;font-family:monospace;text-align:center;">Startup Error: ' +
-              String(renderErr && renderErr.message ? renderErr.message : renderErr) +
-              "</div>";
-          }
-        }
-      }
-    })();
-  </script>
-</body>
-</html>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-800 transition text-xs font-bold"
+                  >
+                    Log Out
+                  </button>
+                </div>
+// ... existing code ... -->
