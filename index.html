@@ -58,8 +58,8 @@
       /* ==========================================================================
          1. LIVE SUPABASE CLOUD CONFIGURATION (PASTE YOUR REAL URL & ANON KEY HERE)
          ========================================================================== */
-      const SUPABASE_URL = "https://vczqlexwrwcadizizzyt.supabase.co/rest/v1/";
-      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZjenFsZXh3cndjYWRpeml6enl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5MzU2MDMsImV4cCI6MjExMTUxMTYwM30.2KvPzvVndbdgFssDnDJAYaPpMgPjg2_gT2z9jKJdmvw";
+      const SUPABASE_URL = "https://YOUR-PROJECT-ID.supabase.co";
+      const SUPABASE_ANON_KEY = "YOUR-SUPABASE-ANON-KEY";
       const SUPABASE_ROW_ID = "net168techvip-live";
 
       const cleanSupabaseUrl = (SUPABASE_URL || "").trim();
@@ -401,7 +401,8 @@
               className=${"flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl " +
               (isError
                 ? "bg-rose-950/95 border-rose-500/60 text-rose-100"
-                : "bg-slate-900/95 border-cyan-400/60 text-cyan-100")}>
+                : "bg-slate-900/95 border-cyan-400/60 text-cyan-100")}
+            >
               <span className="text-xs font-semibold">${toast.message}</span>
               <button
                 type="button"
