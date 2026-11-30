@@ -1,116 +1,99 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NET 168 TECHCOM | Live 10-Level Affiliate & Encoding System</title>
+  <title>Net 168 Techcom | ₱168 10-Level Affiliate Network</title>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <!-- React 18 & Babel Standalone for direct browser execution on net168techvip.com -->
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- React & ReactDOM -->
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Babel Standalone for JSX -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <!-- Lucide Icons UMD -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Supabase JS SDK for Real-Time Multi-Device Sync on net168techvip.com -->
+
+  <!-- Supabase JS v2 (Multi-Device Realtime Sync) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Optional Firebase Compat SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <style>
     body {
       font-family: 'Inter', sans-serif;
       background-color: #050811;
       color: #f1f5f9;
-      margin: 0;
     }
     .font-mono {
       font-family: 'JetBrains Mono', monospace;
     }
   </style>
+
+  <!-- Global Error Guard + Auto-Mount Watchdog so #root never stays blank -->
+  <script>
+    function showStartupError(msg) {
+      var rootEl = document.getElementById('root');
+      if (rootEl && rootEl.innerHTML.trim() === '') {
+        rootEl.innerHTML =
+          '<div style="padding:24px;max-width:480px;margin:40px auto;background:#0f172a;border:1px solid #ef4444;border-radius:16px;color:#fecaca;font-family:sans-serif;">' +
+          '<h3 style="margin:0 0 8px;color:#fff;">Net 168 Startup Notice</h3>' +
+          '<p style="font-size:13px;line-height:1.5;word-break:break-word;">' + msg + '</p>' +
+          '<p style="font-size:11px;color:#94a3b8;margin-top:8px;">Make sure the entire index.html file (down to &lt;/html&gt;) was copied into GitHub.</p>' +
+          '</div>';
+      }
+    }
+    window.addEventListener('error', function (e) {
+      showStartupError(e.message || 'Script error');
+    });
+    var origConsoleError = console.error;
+    console.error = function () {
+      origConsoleError.apply(console, arguments);
+      var joined = Array.prototype.slice.call(arguments).join(' ');
+      if (joined.indexOf('SyntaxError') !== -1 || joined.indexOf('Babel') !== -1 || joined.indexOf('ReferenceError') !== -1) {
+        showStartupError(joined);
+      }
+    };
+  </script>
 </head>
-<body>
+<body class="bg-[#050811] text-slate-100 antialiased">
   <div id="root"></div>
 
   <script type="https://vczqlexwrwcadizizzyt.supabase.co/rest/v1//sb_publishable_F70pWO6ENQa6c-D4hFN7kQ_HAICoSGi">
     const { useState, useEffect, useMemo, useRef } = React;
 
-    /* ========================================================================
-       1. LIVE SUPABASE CLOUD CONFIGURATION (PASTE YOUR SUPABASE URL & KEY HERE)
-       Once pasted & committed to GitHub, ALL devices & referral links sync live!
-       ======================================================================== */
-    const SUPABASE_URL = "";      // e.g. "https://vczqlexwrwcadizizzyt.supabase.co"
-    const SUPABASE_ANON_KEY = ""; // e.g. "rest/v1//sb_publishable_F70pWO6ENQa6c-D4hFN7kQ_HAICoSGi"
+    /* ============================================================================
+       1. LIVE SUPABASE CLOUD CONFIGURATION (PASTE YOUR REAL URL & ANON KEY HERE)
+       ============================================================================ */
+    const SUPABASE_URL = "https://YOUR-PROJECT-ID.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR-SUPABASE-ANON-KEY";
     const SUPABASE_ROW_ID = "net168techvip-live";
 
+    const cleanSupabaseUrl = (SUPABASE_URL || "").trim();
+    const cleanSupabaseKey = (SUPABASE_ANON_KEY || "").trim();
+
     const hasSupabaseConfig = Boolean(
-      SUPABASE_URL && SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.length > 20
+      cleanSupabaseUrl.startsWith("http") &&
+      !cleanSupabaseUrl.includes("YOUR-PROJECT-ID") &&
+      cleanSupabaseKey.length > 20 &&
+      !cleanSupabaseKey.includes("YOUR-SUPABASE-ANON-KEY")
     );
 
     const supabaseClient =
       hasSupabaseConfig && window.supabase
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        ? window.supabase.createClient(cleanSupabaseUrl, cleanSupabaseKey)
         : null;
 
-    /* Optional Firebase fallback if running inside Firebase-enabled environment */
-    const LIVE_FIREBASE_CONFIG =
-      typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null;
-    const APP_NAMESPACE = typeof __app_id !== "undefined" ? __app_id : "net168techvip-prod";
-    const hasValidFirebaseConfig = Boolean(
-      !hasSupabaseConfig && LIVE_FIREBASE_CONFIG && LIVE_FIREBASE_CONFIG.apiKey
-    );
+    /* ============================================================================
+       2. INITIAL SEED DATA & COMPENSATION CONFIGURATION
+       ============================================================================ */
+    const STORAGE_KEY = "net168techvip_state_v1";
+    const BROADCAST_CHANNEL_NAME = "net168techvip_realtime_sync";
 
-    let fbAuth = null;
-    let fbDb = null;
-    if (hasValidFirebaseConfig && window.firebase) {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(LIVE_FIREBASE_CONFIG);
-      }
-      fbAuth = firebase.auth();
-      fbDb = firebase.firestore();
-    }
-
-    /* ========================================================================
-       BUILT-IN ICON WRAPPER
-       ======================================================================== */
-    const Icon = ({ name, className = "w-4 h-4" }) => {
-      const svgHtml = useMemo(() => {
-        if (!window.lucide || !window.lucide.icons) return "";
-        const pascalName = name
-          .split("-")
-          .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-          .join("");
-        const iconObj = window.lucide.icons[pascalName] || window.lucide.icons[name];
-        if (!iconObj) return "";
-        try {
-          if (typeof iconObj.toSvg === "function") {
-            return iconObj.toSvg({ class: className });
-          }
-          if (typeof window.lucide.createElement === "function") {
-            const el = window.lucide.createElement(iconObj);
-            el.setAttribute("class", className);
-            return el.outerHTML;
-          }
-          return "";
-        } catch {
-          return "";
-        }
-      }, [name, className]);
-
-      return (
-        <span
-          className="inline-flex items-center justify-center shrink-0"
-          dangerouslySetInnerHTML={{ __html: svgHtml }}
-        />
-      );
-    };
-
-    /* ========================================================================
-       INITIAL SEED DATA & SYSTEM CONFIGURATION
-       ======================================================================== */
     const INITIAL_CONFIG = {
       registrationFee: 168,
       directReferralBonus: 50,
@@ -125,10 +108,9 @@
       {
         id: "pm-gcash",
         name: "GCash Express",
-        accountName: "NETDATA TECHCOM",
-        accountNumber: "0906-436-1465",
+        accountName: "NET 168 TECHCOM CORP",
+        accountNumber: "0917-168-8888",
         instructions: "Send exact ₱168 registration fee and enter the 13-digit GCash Reference No.",
-        qrType: "gcash",
         customQrUrl: "",
         active: true,
       },
@@ -136,9 +118,8 @@
         id: "pm-maya",
         name: "Maya Wallet",
         accountName: "NET 168 TECHCOM",
-        accountNumber: "0906-436-1465",
+        accountNumber: "0918-168-9999",
         instructions: "Scan Maya QR or transfer to mobile number, then attach Reference No.",
-        qrType: "maya",
         customQrUrl: "",
         active: true,
       },
@@ -151,7 +132,7 @@
         password: "123",
         fullName: "Net 168 System Director",
         email: "admin@net168techvip.com",
-        contact: "09064361465",
+        contact: "09170000168",
         role: "admin",
         status: "PAID",
         sponsorUsername: null,
@@ -298,12 +279,9 @@
       },
     ];
 
-    const INITIAL_TRANSACTIONS = [];
-    const INITIAL_ENCASHMENTS = [];
-
-    /* ========================================================================
-       UTILITY HELPERS & BUILT-IN SVG QR GENERATOR
-       ======================================================================== */
+    /* ============================================================================
+       3. HELPERS & BUILT-IN SVG QR CODE
+       ============================================================================ */
     const formatPHP = (amount) =>
       `₱${Number(amount || 0).toLocaleString("en-PH", {
         minimumFractionDigits: 2,
@@ -320,16 +298,16 @@
     const CyberQRCode = ({ seed = "NET168", label = "SCAN TO PAY", customUrl = "" }) => {
       if (customUrl && customUrl.trim() !== "") {
         return (
-          <div className="flex flex-col items-center justify-center p-3 bg-white rounded-xl border-2 border-cyan-400/50 shadow-lg">
+          <div className="flex flex-col items-center justify-center p-2.5 bg-white rounded-xl border-2 border-cyan-400/50 shadow-lg shrink-0">
             <img
               src={customUrl}
               alt={label}
-              className="w-32 h-32 object-contain rounded-lg"
+              className="w-24 h-24 object-contain rounded-lg"
               onError={(e) => {
                 e.target.style.display = "none";
               }}
             />
-            <span className="mt-1.5 text-[10px] font-bold tracking-widest text-slate-800 uppercase">
+            <span className="mt-1 text-[9px] font-bold tracking-widest text-slate-800 uppercase">
               {label}
             </span>
           </div>
@@ -363,12 +341,12 @@
       }
 
       return (
-        <div className="flex flex-col items-center justify-center p-3 bg-white rounded-xl border-2 border-cyan-400/60 shadow-[0_0_20px_rgba(6,182,212,0.25)]">
-          <svg viewBox="0 0 21 21" className="w-28 h-28">
+        <div className="flex flex-col items-center justify-center p-2.5 bg-white rounded-xl border-2 border-cyan-400/60 shadow-[0_0_20px_rgba(6,182,212,0.25)] shrink-0">
+          <svg viewBox="0 0 21 21" className="w-24 h-24">
             <rect width={21} height={21} fill="#ffffff" />
             {cells}
           </svg>
-          <span className="mt-1.5 text-[10px] font-extrabold tracking-widest text-slate-900 uppercase">
+          <span className="mt-1 text-[9px] font-extrabold tracking-widest text-slate-900 uppercase">
             {label}
           </span>
         </div>
@@ -399,331 +377,291 @@
       return {
         isOpen: false,
         label: "LOCKED — OPENS TUESDAY 1:00 AM - 11:00 PM",
-        detail: `Current server time: ${now.toLocaleDateString("en-US", {
+        detail: `Server time: ${now.toLocaleDateString("en-US", {
           weekday: "short",
         })} ${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`,
       };
     };
 
-    /* ========================================================================
-       MAIN APPLICATION COMPONENT (REAL-TIME CLOUD + CROSS-TAB SYNC ENGINE)
-       ======================================================================== */
-    function App() {
-      const loadState = (key, fallback) => {
-        try {
-          const saved = localStorage.getItem(key);
-          return saved ? JSON.parse(saved) : fallback;
-        } catch {
-          return fallback;
+    const loadInitialLocalState = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.users) && parsed.users.length > 0) {
+            return {
+              config: { ...INITIAL_CONFIG, ...(parsed.config || {}) },
+              users: parsed.users,
+              codes: Array.isArray(parsed.codes) ? parsed.codes : INITIAL_CODES,
+              paymentMethods: Array.isArray(parsed.paymentMethods)
+                ? parsed.paymentMethods
+                : INITIAL_PAYMENT_METHODS,
+              transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+              encashments: Array.isArray(parsed.encashments) ? parsed.encashments : [],
+              activityFeed: Array.isArray(parsed.activityFeed) ? parsed.activityFeed : [],
+            };
+          }
         }
+      } catch {
+        /* Fallback to initial seed */
+      }
+      return {
+        config: INITIAL_CONFIG,
+        users: INITIAL_USERS,
+        codes: INITIAL_CODES,
+        paymentMethods: INITIAL_PAYMENT_METHODS,
+        transactions: [],
+        encashments: [],
+        activityFeed: [],
       };
+    };
+
+    /* ============================================================================
+       4. MAIN APPLICATION COMPONENT (SUPABASE REALTIME + CROSS-TAB SYNC)
+       ============================================================================ */
+    function App() {
+      const initial = useMemo(() => loadInitialLocalState(), []);
+
+      const [config, setConfig] = useState(initial.config);
+      const [users, setUsers] = useState(initial.users);
+      const [codes, setCodes] = useState(initial.codes);
+      const [paymentMethods, setPaymentMethods] = useState(initial.paymentMethods);
+      const [transactions, setTransactions] = useState(initial.transactions);
+      const [encashments, setEncashments] = useState(initial.encashments);
+      const [activityFeed, setActivityFeed] = useState(initial.activityFeed);
 
       const [syncStatus, setSyncStatus] = useState(
-        supabaseClient
-          ? "CONNECTING SUPABASE..."
-          : fbDb
-          ? "CONNECTING CLOUD..."
-          : "LIVE LOCAL + MULTI-TAB SYNC"
+        supabaseClient ? "CONNECTING..." : "LOCAL BROWSER SYNC"
       );
-      const [lastSyncTime, setLastSyncTime] = useState(() => new Date().toLocaleTimeString());
+      const [lastSyncAt, setLastSyncAt] = useState(new Date().toISOString());
+      const [liveAlertBanner, setLiveAlertBanner] = useState(null);
 
-      const [config, setConfig] = useState(() => loadState("n168_live_config", INITIAL_CONFIG));
-      const [users, setUsers] = useState(() => loadState("n168_live_users", INITIAL_USERS));
-      const [codes, setCodes] = useState(() => loadState("n168_live_codes", INITIAL_CODES));
-      const [paymentMethods, setPaymentMethods] = useState(() =>
-        loadState("n168_live_payments", INITIAL_PAYMENT_METHODS)
-      );
-      const [transactions, setTransactions] = useState(() =>
-        loadState("n168_live_tx", INITIAL_TRANSACTIONS)
-      );
-      const [encashments, setEncashments] = useState(() =>
-        loadState("n168_live_encash", INITIAL_ENCASHMENTS)
-      );
-
-      const [currentUserId, setCurrentUserId] = useState(() =>
-        localStorage.getItem("n168_live_uid") || null
-      );
+      const [currentUserId, setCurrentUserId] = useState(null);
       const [authView, setAuthView] = useState("login");
       const [prefilledSponsor, setPrefilledSponsor] = useState("");
       const [isReferralLinkVisit, setIsReferralLinkVisit] = useState(false);
       const [activeTab, setActiveTab] = useState("overview");
       const [toast, setToast] = useState(null);
-      const [liveEventLog, setLiveEventLog] = useState([]);
 
-      // Keep latest snapshot in ref so atomic saves never overwrite newer fields
-      const stateRef = useRef({
-        config,
-        users,
-        codes,
-        paymentMethods,
-        transactions,
-        encashments,
-      });
-      useEffect(() => {
-        stateRef.current = {
-          config,
-          users,
-          codes,
-          paymentMethods,
-          transactions,
-          encashments,
-        };
-      }, [config, users, codes, paymentMethods, transactions, encashments]);
+      const isApplyingRemoteRef = useRef(false);
+      const prevUsersCountRef = useRef(initial.users.length);
 
-      // Apply incoming remote state cleanly + notify Admin if a new member registered
-      const applyRemoteSnapshot = (remoteData, currentUid) => {
-        if (!remoteData || typeof remoteData !== "object") return;
-
-        if (remoteData.users && Array.isArray(remoteData.users) && remoteData.users.length > 0) {
-          const prevUsers = stateRef.current.users;
-          if (remoteData.users.length > prevUsers.length) {
-            const newest = remoteData.users[remoteData.users.length - 1];
-            const loggedInUser = prevUsers.find((u) => u.id === currentUid);
-            const alertText = `NEW SIGNUP: @${newest.username} (${newest.fullName}) via @${newest.sponsorUsername || "ROOT"}`;
-            setLiveEventLog((prev) => [
-              { id: `ev-${Date.now()}`, text: alertText, time: new Date().toLocaleTimeString() },
-              ...prev.slice(0, 9),
-            ]);
-            if (loggedInUser && loggedInUser.role === "admin" && newest) {
-              setToast({
-                message: `LIVE ALERT: New registration @${newest.username} (${newest.fullName}) under @${newest.sponsorUsername}!`,
-                type: "success",
-              });
-            }
-          }
-          setUsers(remoteData.users);
-          localStorage.setItem("n168_live_users", JSON.stringify(remoteData.users));
-        }
-
-        if (remoteData.config) {
-          setConfig(remoteData.config);
-          localStorage.setItem("n168_live_config", JSON.stringify(remoteData.config));
-        }
-        if (remoteData.codes && Array.isArray(remoteData.codes)) {
-          setCodes(remoteData.codes);
-          localStorage.setItem("n168_live_codes", JSON.stringify(remoteData.codes));
-        }
-        if (remoteData.paymentMethods && Array.isArray(remoteData.paymentMethods)) {
-          setPaymentMethods(remoteData.paymentMethods);
-          localStorage.setItem("n168_live_payments", JSON.stringify(remoteData.paymentMethods));
-        }
-        if (remoteData.transactions && Array.isArray(remoteData.transactions)) {
-          setTransactions(remoteData.transactions);
-          localStorage.setItem("n168_live_tx", JSON.stringify(remoteData.transactions));
-        }
-        if (remoteData.encashments && Array.isArray(remoteData.encashments)) {
-          setEncashments(remoteData.encashments);
-          localStorage.setItem("n168_live_encash", JSON.stringify(remoteData.encashments));
-        }
-        setLastSyncTime(new Date().toLocaleTimeString());
+      const showToast = (message, type = "success") => {
+        setToast({ message, type });
+        setTimeout(() => {
+          setToast((prev) => (prev && prev.message === message ? null : prev));
+        }, 4200);
       };
 
-      // Broadcast full platform state to Supabase + BroadcastChannel + localStorage immediately
-      const broadcastPlatformUpdate = async (partialUpdate, eventLabel = null) => {
-        const nextSnapshot = {
-          ...stateRef.current,
-          ...partialUpdate,
-        };
-        stateRef.current = nextSnapshot;
+      const applyIncomingState = (incoming, sourceLabel = "CLOUD") => {
+        if (!incoming || typeof incoming !== "object") return;
+        isApplyingRemoteRef.current = true;
 
-        if (eventLabel) {
-          setLiveEventLog((prev) => [
-            { id: `ev-${Date.now()}`, text: eventLabel, time: new Date().toLocaleTimeString() },
-            ...prev.slice(0, 9),
-          ]);
+        if (incoming.config) setConfig({ ...INITIAL_CONFIG, ...incoming.config });
+        if (Array.isArray(incoming.users) && incoming.users.length > 0) {
+          if (incoming.users.length > prevUsersCountRef.current) {
+            const newest = incoming.users[incoming.users.length - 1];
+            setLiveAlertBanner({
+              title: `NEW LIVE REGISTRATION: @${newest.username}`,
+              detail: `${newest.fullName} registered under sponsor @${newest.sponsorUsername || "root"} (${newest.status})`,
+              time: new Date().toLocaleTimeString(),
+            });
+          }
+          prevUsersCountRef.current = incoming.users.length;
+          setUsers(incoming.users);
+        }
+        if (Array.isArray(incoming.codes)) setCodes(incoming.codes);
+        if (Array.isArray(incoming.paymentMethods)) setPaymentMethods(incoming.paymentMethods);
+        if (Array.isArray(incoming.transactions)) setTransactions(incoming.transactions);
+        if (Array.isArray(incoming.encashments)) setEncashments(incoming.encashments);
+        if (Array.isArray(incoming.activityFeed)) setActivityFeed(incoming.activityFeed);
+
+        setLastSyncAt(new Date().toISOString());
+        if (sourceLabel === "SUPABASE") setSyncStatus("SUPABASE REALTIME LIVE");
+
+        setTimeout(() => {
+          isApplyingRemoteRef.current = false;
+        }, 120);
+      };
+
+      const pushStateEverywhere = async (nextState) => {
+        const snapshot = {
+          config: nextState.config ?? config,
+          users: nextState.users ?? users,
+          codes: nextState.codes ?? codes,
+          paymentMethods: nextState.paymentMethods ?? paymentMethods,
+          transactions: nextState.transactions ?? transactions,
+          encashments: nextState.encashments ?? encashments,
+          activityFeed: nextState.activityFeed ?? activityFeed,
+          updatedAt: new Date().toISOString(),
+        };
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+        } catch {
+          /* Ignore storage quota errors */
         }
 
         try {
-          localStorage.setItem("n168_live_config", JSON.stringify(nextSnapshot.config));
-          localStorage.setItem("n168_live_users", JSON.stringify(nextSnapshot.users));
-          localStorage.setItem("n168_live_codes", JSON.stringify(nextSnapshot.codes));
-          localStorage.setItem("n168_live_payments", JSON.stringify(nextSnapshot.paymentMethods));
-          localStorage.setItem("n168_live_tx", JSON.stringify(nextSnapshot.transactions));
-          localStorage.setItem("n168_live_encash", JSON.stringify(nextSnapshot.encashments));
-        } catch {}
+          const bc = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+          bc.postMessage({ type: "NET168_SYNC", payload: snapshot });
+          bc.close();
+        } catch {
+          /* BroadcastChannel unsupported fallback */
+        }
 
-        try {
-          if (typeof BroadcastChannel !== "undefined") {
-            const bc = new BroadcastChannel("net168_live_bus");
-            bc.postMessage({ snapshot: nextSnapshot, eventLabel });
-            bc.close();
-          }
-        } catch {}
-
-        setLastSyncTime(new Date().toLocaleTimeString());
+        setLastSyncAt(snapshot.updatedAt);
 
         if (supabaseClient) {
           try {
-            await supabaseClient.from("platform_state").upsert({
-              id: SUPABASE_ROW_ID,
-              data: nextSnapshot,
-              updated_at: new Date().toISOString(),
-            });
+            const { error } = await supabaseClient
+              .from("platform_state")
+              .upsert(
+                {
+                  id: SUPABASE_ROW_ID,
+                  data: snapshot,
+                  updated_at: snapshot.updatedAt,
+                },
+                { onConflict: "id" }
+              );
+            if (!error) {
+              setSyncStatus("SUPABASE REALTIME LIVE");
+            } else {
+              console.error("Supabase upsert error:", error);
+              setSyncStatus("SUPABASE SYNC ERROR");
+            }
           } catch (err) {
-            console.error("Supabase sync write error:", err);
+            console.error("Supabase network error:", err);
           }
         }
       };
 
-      // 1. SUPABASE REALTIME SUBSCRIPTION + AUTO-POLLING FALLBACK
+      /* Initial fetch + Supabase Realtime subscription */
       useEffect(() => {
         if (!supabaseClient) return;
 
-        let isMounted = true;
+        let channel = null;
 
-        const fetchInitialSupabaseState = async () => {
+        const initSupabase = async () => {
           try {
             const { data, error } = await supabaseClient
               .from("platform_state")
               .select("data")
               .eq("id", SUPABASE_ROW_ID)
-              .single();
+              .maybeSingle();
 
-            if (!isMounted) return;
-
-            if (!error && data && data.data && data.data.users && data.data.users.length > 0) {
-              applyRemoteSnapshot(data.data, currentUserId);
-              setSyncStatus("SUPABASE REALTIME LIVE");
-            } else {
-              // Seed initial platform state if Supabase row is empty
-              await supabaseClient.from("platform_state").upsert({
-                id: SUPABASE_ROW_ID,
-                data: stateRef.current,
-                updated_at: new Date().toISOString(),
+            if (!error && data && data.data && Array.isArray(data.data.users) && data.data.users.length > 0) {
+              applyIncomingState(data.data, "SUPABASE");
+            } else if (!error) {
+              await pushStateEverywhere({
+                config,
+                users,
+                codes,
+                paymentMethods,
+                transactions,
+                encashments,
+                activityFeed,
               });
               setSyncStatus("SUPABASE REALTIME LIVE");
+            } else {
+              setSyncStatus("CHECK SUPABASE TABLE");
             }
           } catch (err) {
-            console.error("Supabase initial load error:", err);
-            if (isMounted) setSyncStatus("SUPABASE OFFLINE (LOCAL MODE)");
+            console.error("Initial Supabase load error:", err);
+            setSyncStatus("OFFLINE FALLBACK");
           }
-        };
 
-        fetchInitialSupabaseState();
-
-        // Listen to real-time Postgres changes across all devices & browsers
-        const channel = supabaseClient
-          .channel("net168-realtime-sync")
-          .on(
-            "postgres_changes",
-            {
-              event: "*",
-              schema: "public",
-              table: "platform_state",
-              filter: `id=eq.${SUPABASE_ROW_ID}`,
-            },
-            (payload) => {
-              if (!isMounted) return;
-              if (payload && payload.new && payload.new.data) {
-                applyRemoteSnapshot(payload.new.data, currentUserId);
+          channel = supabaseClient
+            .channel("net168-live-channel")
+            .on(
+              "postgres_changes",
+              {
+                event: "*",
+                schema: "public",
+                table: "platform_state",
+                filter: `id=eq.${SUPABASE_ROW_ID}`,
+              },
+              (payload) => {
+                if (payload.new && payload.new.data) {
+                  applyIncomingState(payload.new.data, "SUPABASE");
+                }
+              }
+            )
+            .subscribe((status) => {
+              if (status === "SUBSCRIBED") {
                 setSyncStatus("SUPABASE REALTIME LIVE");
               }
-            }
-          )
-          .subscribe((status) => {
-            if (isMounted && status === "SUBSCRIBED") {
-              setSyncStatus("SUPABASE REALTIME LIVE");
-            }
-          });
+            });
+        };
+
+        initSupabase();
 
         return () => {
-          isMounted = false;
-          supabaseClient.removeChannel(channel);
+          if (channel) supabaseClient.removeChannel(channel);
         };
-      }, [currentUserId]);
+      }, []);
 
-      // 2. CROSS-TAB BROADCAST CHANNEL & STORAGE LISTENER (INSTANT SYNC BETWEEN OPEN TABS)
+      /* Cross-tab BroadcastChannel & storage event listener */
       useEffect(() => {
         let bc = null;
         try {
-          if (typeof BroadcastChannel !== "undefined") {
-            bc = new BroadcastChannel("net168_live_bus");
-            bc.onmessage = (event) => {
-              if (event.data && event.data.snapshot) {
-                applyRemoteSnapshot(event.data.snapshot, currentUserId);
-                if (event.data.eventLabel) {
-                  setLiveEventLog((prev) => [
-                    {
-                      id: `ev-${Date.now()}`,
-                      text: event.data.eventLabel,
-                      time: new Date().toLocaleTimeString(),
-                    },
-                    ...prev.slice(0, 9),
-                  ]);
-                }
-              }
-            };
-          }
-        } catch {}
-
-        const handleStorageSync = (e) => {
-          if (!e.key || !e.newValue) return;
-          try {
-            const parsed = JSON.parse(e.newValue);
-            if (e.key === "n168_live_users") {
-              applyRemoteSnapshot({ users: parsed }, currentUserId);
-            } else if (e.key === "n168_live_config") {
-              setConfig(parsed);
-            } else if (e.key === "n168_live_codes") {
-              setCodes(parsed);
-            } else if (e.key === "n168_live_payments") {
-              setPaymentMethods(parsed);
-            } else if (e.key === "n168_live_tx") {
-              setTransactions(parsed);
-            } else if (e.key === "n168_live_encash") {
-              setEncashments(parsed);
+          bc = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+          bc.onmessage = (event) => {
+            if (event.data && event.data.type === "NET168_SYNC" && event.data.payload) {
+              applyIncomingState(event.data.payload, "TAB");
             }
-          } catch {}
+          };
+        } catch {
+          /* Fallback to storage event */
+        }
+
+        const handleStorage = (e) => {
+          if (e.key === STORAGE_KEY && e.newValue) {
+            try {
+              const parsed = JSON.parse(e.newValue);
+              applyIncomingState(parsed, "STORAGE");
+            } catch {
+              /* Ignore invalid JSON */
+            }
+          }
         };
-        window.addEventListener("storage", handleStorageSync);
+
+        window.addEventListener("storage", handleStorage);
         return () => {
           if (bc) bc.close();
-          window.removeEventListener("storage", handleStorageSync);
+          window.removeEventListener("storage", handleStorage);
         };
-      }, [currentUserId]);
+      }, []);
 
-      useEffect(() => {
-        if (currentUserId) localStorage.setItem("n168_live_uid", currentUserId);
-        else localStorage.removeItem("n168_live_uid");
-      }, [currentUserId]);
+      const forceCloudPull = async () => {
+        if (!supabaseClient) {
+          const local = loadInitialLocalState();
+          applyIncomingState(local, "STORAGE");
+          showToast("Refreshed local browser sync state.");
+          return;
+        }
+        const { data, error } = await supabaseClient
+          .from("platform_state")
+          .select("data")
+          .eq("id", SUPABASE_ROW_ID)
+          .maybeSingle();
 
-      const updateConfigLive = (updater) => {
-        const next = typeof updater === "function" ? updater(config) : updater;
-        setConfig(next);
-        broadcastPlatformUpdate(
-          { config: next },
-          `ADMIN UPDATE: Rebates synced (₱${next.registrationFee} / ₱${next.directReferralBonus} / ₱${next.leadershipBonus} / ₱${next.unilevelTotalPool})`
-        );
+        if (!error && data && data.data) {
+          applyIncomingState(data.data, "SUPABASE");
+          showToast("Synced latest live records from Supabase!");
+        } else {
+          showToast("Could not pull from Supabase. Check table & API key.", "error");
+        }
       };
 
-      const updatePaymentMethodsLive = (updater) => {
-        const next = typeof updater === "function" ? updater(paymentMethods) : updater;
-        setPaymentMethods(next);
-        broadcastPlatformUpdate(
-          { paymentMethods: next },
-          "ADMIN UPDATE: QR Payment Channels updated on all registration pages"
-        );
-      };
-
-      const updateCodesLive = (updater) => {
-        const next = typeof updater === "function" ? updater(codes) : updater;
-        setCodes(next);
-        broadcastPlatformUpdate(
-          { codes: next },
-          "VAULT SYNC: Slot codes updated across all accounts"
-        );
-      };
-
-      const updateEncashmentsLive = (updater) => {
-        const next = typeof updater === "function" ? updater(encashments) : updater;
-        setEncashments(next);
-        broadcastPlatformUpdate({ encashments: next });
-      };
-
-      const updateUsersLive = (updater) => {
-        const next = typeof updater === "function" ? updater(users) : updater;
-        setUsers(next);
-        broadcastPlatformUpdate({ users: next });
+      const appendActivity = (feedList, text, badge = "LIVE") => {
+        const entry = {
+          id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          text,
+          badge,
+          createdAt: new Date().toISOString(),
+        };
+        return [entry, ...(feedList || [])].slice(0, 30);
       };
 
       const hasEncodedNonRootAdminOrMember = useMemo(
@@ -738,12 +676,13 @@
 
       const defaultPublicSponsor = useMemo(() => {
         if (!hasEncodedNonRootAdminOrMember) return "root";
-        const firstActiveMember = users.find(
+        const firstActive = users.find(
           (u) => u.username.toLowerCase() !== "root" && u.status !== "UNPAID"
         );
-        return firstActiveMember ? firstActiveMember.username : "";
+        return firstActive ? firstActive.username : "";
       }, [users, hasEncodedNonRootAdminOrMember]);
 
+      /* Read ?ref=username from URL on initial load */
       useEffect(() => {
         try {
           const params = new URLSearchParams(window.location.search);
@@ -753,31 +692,26 @@
             if (ref.trim().toLowerCase() === "root" && hasEncodedNonRootAdminOrMember) {
               setPrefilledSponsor(defaultPublicSponsor);
             } else {
-              setPrefilledSponsor(ref);
+              setPrefilledSponsor(ref.trim());
             }
             setAuthView("register");
           } else {
             setPrefilledSponsor(defaultPublicSponsor);
           }
-        } catch {}
+        } catch {
+          /* Ignore URL error */
+        }
       }, [hasEncodedNonRootAdminOrMember, defaultPublicSponsor]);
-
-      const showToast = (message, type = "success") => {
-        setToast({ message, type });
-        setTimeout(() => {
-          setToast((prev) => (prev && prev.message === message ? null : prev));
-        }, 4500);
-      };
 
       const currentUser = useMemo(
         () => users.find((u) => u.id === currentUserId) || null,
         [users, currentUserId]
       );
 
-      /* ======================================================================
+      /* ==========================================================================
          CORE COMPENSATION & ACCOUNT ACTIVATION ENGINE
-         ====================================================================== */
-      const activateMemberAccount = (targetUsername, activationType = "PAID", codeUsed = null) => {
+         ========================================================================== */
+      const activateMemberAccount = async (targetUsername, activationType = "PAID", codeUsed = null) => {
         const targetUser = users.find(
           (u) => u.username.toLowerCase() === targetUsername.toLowerCase()
         );
@@ -884,33 +818,29 @@
           }
         }
 
-        const nextTransactions =
-          newTransactions.length > 0 ? [...newTransactions, ...transactions] : transactions;
-        const nextCodes = codeUsed
-          ? codes.map((c) =>
-              c.code.toUpperCase() === codeUsed.toUpperCase()
-                ? { ...c, status: "USED", usedBy: targetUser.username }
-                : c
-            )
-          : codes;
+        const nextTransactions = [...newTransactions, ...transactions];
+        const nextFeed = appendActivity(
+          activityFeed,
+          `@${targetUser.username} activated as ${activationType} SLOT${
+            activationType === "PAID" ? " — 10-Level Rebates Distributed!" : ""
+          }`,
+          activationType
+        );
 
         setUsers(updatedUsers);
         setTransactions(nextTransactions);
-        if (codeUsed) setCodes(nextCodes);
+        setActivityFeed(nextFeed);
 
-        broadcastPlatformUpdate(
-          {
-            users: updatedUsers,
-            transactions: nextTransactions,
-            codes: nextCodes,
-          },
-          `SLOT ACTIVATED: @${targetUser.username} upgraded to ${activationType} SLOT`
-        );
+        await pushStateEverywhere({
+          users: updatedUsers,
+          transactions: nextTransactions,
+          activityFeed: nextFeed,
+        });
 
         return true;
       };
 
-      const handleRegisterUser = ({
+      const handleRegisterUser = async ({
         fullName,
         email,
         contact,
@@ -931,7 +861,10 @@
 
         const cleanSponsor = (sponsorUsername || defaultPublicSponsor).trim().toLowerCase();
         if (cleanSponsor === "root" && hasEncodedNonRootAdminOrMember) {
-          showToast("The @root system account is disabled for public sign-ups. Use a member sponsor.", "error");
+          showToast(
+            "The @root system account is disabled for public sign-ups. Use a member sponsor.",
+            "error"
+          );
           return false;
         }
 
@@ -959,14 +892,23 @@
         };
 
         const nextUsers = [...users, newUser];
-        setUsers(nextUsers);
-        broadcastPlatformUpdate(
-          { users: nextUsers },
-          `NEW SIGNUP: @${newUser.username} (${newUser.fullName}) via @${sponsorExists.username}`
+        prevUsersCountRef.current = nextUsers.length;
+        const nextFeed = appendActivity(
+          activityFeed,
+          `New Pre-Reg: ${newUser.fullName} (@${newUser.username}) via @${sponsorExists.username}`,
+          "PRE-REG"
         );
 
+        setUsers(nextUsers);
+        setActivityFeed(nextFeed);
+
+        await pushStateEverywhere({
+          users: nextUsers,
+          activityFeed: nextFeed,
+        });
+
         showToast(
-          `Pre-registration complete for @${newUser.username}! Account is UNPAID (Pre-Reg) pending ₱168 activation.`
+          `Pre-registration complete for @${newUser.username}! Account is UNPAID (Pre-Reg) pending ₱${config.registrationFee} activation.`
         );
         return newUser;
       };
@@ -985,7 +927,7 @@
           return;
         }
         setCurrentUserId(found.id);
-        setActiveTab("overview");
+        setActiveTab(found.role === "admin" ? "admin" : "overview");
         showToast(`Welcome back, ${found.fullName}!`);
       };
 
@@ -995,28 +937,33 @@
         showToast("Logged out securely.");
       };
 
-      const handleResetDemo = () => {
+      const handleResetDemo = async () => {
+        const freshFeed = appendActivity([], "System database reset to initial ₱0.00 state.", "RESET");
         setConfig(INITIAL_CONFIG);
         setUsers(INITIAL_USERS);
+        prevUsersCountRef.current = INITIAL_USERS.length;
         setCodes(INITIAL_CODES);
         setPaymentMethods(INITIAL_PAYMENT_METHODS);
-        setTransactions(INITIAL_TRANSACTIONS);
-        setEncashments(INITIAL_ENCASHMENTS);
-        broadcastPlatformUpdate({
+        setTransactions([]);
+        setEncashments([]);
+        setActivityFeed(freshFeed);
+        setCurrentUserId(null);
+
+        await pushStateEverywhere({
           config: INITIAL_CONFIG,
           users: INITIAL_USERS,
           codes: INITIAL_CODES,
           paymentMethods: INITIAL_PAYMENT_METHODS,
-          transactions: INITIAL_TRANSACTIONS,
-          encashments: INITIAL_ENCASHMENTS,
+          transactions: [],
+          encashments: [],
+          activityFeed: freshFeed,
         });
-        setCurrentUserId(null);
-        showToast("System reset to initial ₱0.00 state across all connected devices.");
+        showToast("Database reset to initial ₱0.00 state across all connected devices.");
       };
 
-      /* ======================================================================
+      /* ==========================================================================
          RENDER: PUBLIC LOGIN / PRE-REGISTRATION PORTAL
-         ====================================================================== */
+         ========================================================================== */
       if (!currentUser) {
         return (
           <div className="min-h-screen bg-[#060913] text-slate-100 relative overflow-x-hidden selection:bg-cyan-500 selection:text-slate-950">
@@ -1039,7 +986,7 @@
                   <div className="flex items-center justify-between lg:justify-start lg:gap-3">
                     <div className="flex items-center gap-2.5">
                       <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-emerald-400 flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.45)]">
-                        <Icon name="zap" className="w-5 h-5 lg:w-6 lg:h-6 text-slate-950 stroke-[2.5]" />
+                        <span className="text-slate-950 font-black text-lg">⚡</span>
                       </div>
                       <div>
                         <h1 className="text-lg lg:text-2xl font-black tracking-wider bg-gradient-to-r from-white via-cyan-200 to-emerald-300 bg-clip-text text-transparent">
@@ -1058,20 +1005,28 @@
 
                   <div className="hidden lg:block space-y-4">
                     <p className="text-sm text-slate-300 leading-relaxed">
-                      High-velocity <span className="text-cyan-300 font-bold">₱{config.registrationFee}</span> entry affiliate platform with real-time 10-level rebate distribution, interactive genealogy tree, and instant code transfers.
+                      High-velocity{" "}
+                      <span className="text-cyan-300 font-bold">₱{config.registrationFee}</span>{" "}
+                      entry affiliate platform with real-time 10-level rebate distribution, interactive genealogy tree, and instant code transfers.
                     </p>
                     <div className="space-y-2.5">
                       <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-emerald-500/25 flex items-center justify-between">
                         <span className="text-xs font-semibold text-slate-300">Level 1 Direct Referral</span>
-                        <span className="text-sm font-black text-emerald-400">{formatPHP(config.directReferralBonus)}</span>
+                        <span className="text-sm font-black text-emerald-400">
+                          {formatPHP(config.directReferralBonus)}
+                        </span>
                       </div>
                       <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-cyan-500/25 flex items-center justify-between">
                         <span className="text-xs font-semibold text-slate-300">Level 2 Leadership Bonus</span>
-                        <span className="text-sm font-black text-cyan-400">{formatPHP(config.leadershipBonus)}</span>
+                        <span className="text-sm font-black text-cyan-400">
+                          {formatPHP(config.leadershipBonus)}
+                        </span>
                       </div>
                       <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-purple-500/25 flex items-center justify-between">
                         <span className="text-xs font-semibold text-slate-300">Levels 3–10 Unilevel Pool</span>
-                        <span className="text-sm font-black text-purple-300">{formatPHP(config.unilevelTotalPool)}</span>
+                        <span className="text-sm font-black text-purple-300">
+                          {formatPHP(config.unilevelTotalPool)}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -1086,8 +1041,8 @@
                     config={config}
                     paymentMethods={paymentMethods}
                     onLogin={handleLogin}
-                    onRegister={(data) => {
-                      const created = handleRegisterUser(data);
+                    onRegister={async (data) => {
+                      const created = await handleRegisterUser(data);
                       if (created) {
                         setCurrentUserId(created.id);
                         setActiveTab("overview");
@@ -1098,13 +1053,9 @@
               </div>
 
               <p className="text-center text-[11px] text-slate-500 mt-6 lg:mt-10 flex items-center justify-center gap-1.5">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    supabaseClient ? "bg-emerald-400 animate-pulse" : "bg-cyan-400 animate-pulse"
-                  }`}
-                />
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 <span>
-                  {syncStatus} • Synced {lastSyncTime}
+                  Net 168 Techcom • {syncStatus} • Tuesday Encashment 1:00 AM – 11:00 PM
                 </span>
               </p>
             </div>
@@ -1112,19 +1063,19 @@
         );
       }
 
-      /* ======================================================================
+      /* ==========================================================================
          RENDER: AUTHENTICATED RESPONSIVE DASHBOARD (MOBILE + DESKTOP)
-         ====================================================================== */
+         ========================================================================== */
       const encashmentStatus = checkEncashmentWindow(config.simulateTuesdayWindow);
       const isUnpaid = currentUser.status === "UNPAID";
       const isAdmin = currentUser.role === "admin";
 
       const navItems = [
-        { id: "overview", label: "Home", desktopLabel: "Dashboard Overview", icon: "layers" },
-        { id: "genealogy", label: "Tree", desktopLabel: "Interactive Genealogy", icon: "git-branch" },
-        { id: "vault", label: "Vault", desktopLabel: "Code Vault & Transfer", icon: "key" },
-        { id: "wallet", label: "Wallet", desktopLabel: "Wallet & Encashment", icon: "wallet" },
-        ...(isAdmin ? [{ id: "admin", label: "Admin", desktopLabel: "Admin Control Core", icon: "shield" }] : []),
+        { id: "overview", label: "Home", desktopLabel: "Dashboard Overview" },
+        { id: "genealogy", label: "Tree", desktopLabel: "Interactive Genealogy" },
+        { id: "vault", label: "Vault", desktopLabel: "Code Vault & Transfer" },
+        { id: "wallet", label: "Wallet", desktopLabel: "Wallet & Encashment" },
+        ...(isAdmin ? [{ id: "admin", label: "Admin", desktopLabel: "Admin Control Core" }] : []),
       ];
 
       return (
@@ -1145,7 +1096,7 @@
             <div className="max-w-lg lg:max-w-7xl mx-auto px-4 lg:px-8 py-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-400 flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.4)] shrink-0">
-                  <Icon name="zap" className="w-5 h-5 text-slate-950 stroke-[2.5]" />
+                  <span className="text-slate-950 font-black">⚡</span>
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
@@ -1176,22 +1127,27 @@
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <span
-                  title={`Last synced at ${lastSyncTime}`}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border bg-emerald-500/10 border-emerald-500/30 text-[10px] font-bold text-emerald-300"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>{supabaseClient ? "REALTIME LIVE" : "MULTI-TAB LIVE"}</span>
-                </span>
                 <button
                   type="button"
-                  onClick={() =>
-                    updateConfigLive((prev) => ({
-                      ...prev,
-                      simulateTuesdayWindow: !prev.simulateTuesdayWindow,
-                    }))
-                  }
-                  title="Toggle Tuesday 1AM-11PM Encashment Window"
+                  onClick={forceCloudPull}
+                  title="Force Sync Latest Cloud State"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-[10px] font-bold text-emerald-300 transition"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="hidden sm:inline">{syncStatus}</span>
+                  <span className="sm:hidden">SYNC</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const nextConfig = {
+                      ...config,
+                      simulateTuesdayWindow: !config.simulateTuesdayWindow,
+                    };
+                    setConfig(nextConfig);
+                    await pushStateEverywhere({ config: nextConfig });
+                  }}
                   className={`px-2.5 py-1.5 rounded-lg text-[10px] lg:text-xs font-bold border transition ${
                     encashmentStatus.isOpen
                       ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
@@ -1207,11 +1163,9 @@
                 <button
                   type="button"
                   onClick={handleLogout}
-                  title="Logout"
-                  className="px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-800 transition flex items-center gap-1.5 text-xs font-bold"
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-800 transition text-xs font-bold"
                 >
-                  <Icon name="log-out" className="w-4 h-4" />
-                  <span className="hidden lg:inline">Log Out</span>
+                  Log Out
                 </button>
               </div>
             </div>
@@ -1238,14 +1192,18 @@
                         key={tab.id}
                         type="button"
                         onClick={() => setActiveTab(tab.id)}
-                        className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
                           active
                             ? "bg-gradient-to-r from-cyan-500/25 to-emerald-500/20 text-cyan-300 border border-cyan-400/40 shadow-[0_0_15px_rgba(6,182,212,0.15)]"
                             : "text-slate-400 hover:text-white hover:bg-slate-800/70"
                         }`}
                       >
-                        <Icon name={tab.icon} className={`w-4 h-4 shrink-0 ${active ? "text-cyan-300" : ""}`} />
                         <span>{tab.desktopLabel}</span>
+                        {tab.id === "admin" && (
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-black">
+                            LIVE
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -1264,30 +1222,46 @@
                       {formatPHP(currentUser.heldWallet)}
                     </span>
                   </div>
-                  <div className="pt-1 text-[10px] text-slate-500 font-mono">
-                    Last sync: {lastSyncTime}
+                  <div className="flex justify-between text-[10px] text-slate-500 pt-1">
+                    <span>Last Sync:</span>
+                    <span>{new Date(lastSyncAt).toLocaleTimeString()}</span>
                   </div>
                 </div>
               </div>
             </aside>
 
             <main className="flex-1 min-w-0 space-y-4 lg:space-y-6">
+              {liveAlertBanner && isAdmin && (
+                <div className="rounded-2xl bg-gradient-to-r from-emerald-500/20 via-cyan-500/20 to-emerald-500/20 border border-emerald-400/50 p-3.5 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-black text-emerald-300 uppercase tracking-wide">
+                      {liveAlertBanner.title} ({liveAlertBanner.time})
+                    </p>
+                    <p className="text-[11px] text-slate-200 mt-0.5">{liveAlertBanner.detail}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setLiveAlertBanner(null)}
+                    className="px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300 text-xs font-bold"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
+
               {isUnpaid && (
                 <div className="rounded-2xl bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-amber-500/20 border border-amber-400/50 p-3.5 lg:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start gap-2.5">
-                    <div className="p-2 rounded-xl bg-amber-500/20 text-amber-300 shrink-0 mt-0.5">
-                      <Icon name="lock" className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h3 className="text-xs lg:text-sm font-bold text-amber-200">
-                        Pre-Registration Account (Wallet Encashment On Hold)
-                      </h3>
-                      <p className="text-[11px] lg:text-xs text-amber-100/80 mt-0.5 leading-relaxed">
-                        You can already send your referral link and encode prospects! Commissions earned while unpaid are held in your{" "}
-                        <span className="font-bold text-white">Held Wallet ({formatPHP(currentUser.heldWallet)})</span>{" "}
-                        and unlock once activated with a ₱{config.registrationFee} Paid Code.
-                      </p>
-                    </div>
+                  <div>
+                    <h3 className="text-xs lg:text-sm font-bold text-amber-200">
+                      Pre-Registration Account (Wallet Encashment On Hold)
+                    </h3>
+                    <p className="text-[11px] lg:text-xs text-amber-100/80 mt-0.5 leading-relaxed">
+                      You can already send your referral link and encode prospects! Commissions earned while unpaid are held in your{" "}
+                      <span className="font-bold text-white">
+                        Held Wallet ({formatPHP(currentUser.heldWallet)})
+                      </span>{" "}
+                      and unlock once activated with a ₱{config.registrationFee} Paid Code.
+                    </p>
                   </div>
                   <button
                     type="button"
@@ -1300,22 +1274,16 @@
               )}
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
-                <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3.5 lg:p-4 relative overflow-hidden">
-                  <div className="flex items-center justify-between text-slate-400 text-[11px] lg:text-xs">
-                    <span>Available</span>
-                    <Icon name="wallet" className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-cyan-400" />
-                  </div>
+                <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3.5 lg:p-4">
+                  <span className="text-slate-400 text-[11px] lg:text-xs">Available</span>
                   <div className="mt-1.5 text-lg lg:text-2xl font-black text-white tracking-tight">
                     {formatPHP(currentUser.availableWallet)}
                   </div>
                   <p className="text-[10px] lg:text-[11px] text-emerald-400 mt-0.5">Ready for Tuesday</p>
                 </div>
 
-                <div className="rounded-2xl bg-slate-900/85 border border-amber-500/25 p-3.5 lg:p-4 relative overflow-hidden">
-                  <div className="flex items-center justify-between text-slate-400 text-[11px] lg:text-xs">
-                    <span>Held Wallet</span>
-                    <Icon name="lock" className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-amber-400" />
-                  </div>
+                <div className="rounded-2xl bg-slate-900/85 border border-amber-500/25 p-3.5 lg:p-4">
+                  <span className="text-slate-400 text-[11px] lg:text-xs">Held Wallet</span>
                   <div className="mt-1.5 text-lg lg:text-2xl font-black text-amber-300 tracking-tight">
                     {formatPHP(currentUser.heldWallet)}
                   </div>
@@ -1324,22 +1292,16 @@
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-slate-900/85 border border-emerald-500/25 p-3.5 lg:p-4 relative overflow-hidden">
-                  <div className="flex items-center justify-between text-slate-400 text-[11px] lg:text-xs">
-                    <span>Total Earned</span>
-                    <Icon name="award" className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-emerald-400" />
-                  </div>
+                <div className="rounded-2xl bg-slate-900/85 border border-emerald-500/25 p-3.5 lg:p-4">
+                  <span className="text-slate-400 text-[11px] lg:text-xs">Total Earned</span>
                   <div className="mt-1.5 text-lg lg:text-2xl font-black text-emerald-300 tracking-tight">
                     {formatPHP(currentUser.totalEarned)}
                   </div>
                   <p className="text-[10px] lg:text-[11px] text-slate-400 mt-0.5">Lifetime Rebates</p>
                 </div>
 
-                <div className="rounded-2xl bg-slate-900/85 border border-purple-500/25 p-3.5 lg:p-4 relative overflow-hidden">
-                  <div className="flex items-center justify-between text-slate-400 text-[11px] lg:text-xs">
-                    <span>Direct Team</span>
-                    <Icon name="users" className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-purple-400" />
-                  </div>
+                <div className="rounded-2xl bg-slate-900/85 border border-purple-500/25 p-3.5 lg:p-4">
+                  <span className="text-slate-400 text-[11px] lg:text-xs">Direct Team</span>
                   <div className="mt-1.5 text-lg lg:text-2xl font-black text-white tracking-tight">
                     {
                       users.filter(
@@ -1374,7 +1336,11 @@
                   currentUser={currentUser}
                   users={users}
                   codes={codes}
-                  setCodes={updateCodesLive}
+                  setCodes={async (updater) => {
+                    const nextCodes = typeof updater === "function" ? updater(codes) : updater;
+                    setCodes(nextCodes);
+                    await pushStateEverywhere({ codes: nextCodes });
+                  }}
                   activateMemberAccount={activateMemberAccount}
                   showToast={showToast}
                 />
@@ -1383,11 +1349,24 @@
               {activeTab === "wallet" && (
                 <WalletEncashmentView
                   currentUser={currentUser}
-                  setUsers={updateUsersLive}
+                  users={users}
+                  setUsers={async (updater) => {
+                    const nextUsers = typeof updater === "function" ? updater(users) : updater;
+                    setUsers(nextUsers);
+                    await pushStateEverywhere({ users: nextUsers });
+                  }}
                   config={config}
-                  setConfig={updateConfigLive}
+                  setConfig={async (updater) => {
+                    const nextCfg = typeof updater === "function" ? updater(config) : updater;
+                    setConfig(nextCfg);
+                    await pushStateEverywhere({ config: nextCfg });
+                  }}
                   encashments={encashments}
-                  setEncashments={updateEncashmentsLive}
+                  setEncashments={async (updater) => {
+                    const nextEnc = typeof updater === "function" ? updater(encashments) : updater;
+                    setEncashments(nextEnc);
+                    await pushStateEverywhere({ encashments: nextEnc });
+                  }}
                   paymentMethods={paymentMethods}
                   showToast={showToast}
                 />
@@ -1396,19 +1375,40 @@
               {activeTab === "admin" && isAdmin && (
                 <AdminControlPanel
                   users={users}
-                  setUsers={updateUsersLive}
+                  setUsers={async (updater) => {
+                    const nextUsers = typeof updater === "function" ? updater(users) : updater;
+                    setUsers(nextUsers);
+                    await pushStateEverywhere({ users: nextUsers });
+                  }}
                   codes={codes}
-                  setCodes={updateCodesLive}
+                  setCodes={async (updater) => {
+                    const nextCodes = typeof updater === "function" ? updater(codes) : updater;
+                    setCodes(nextCodes);
+                    await pushStateEverywhere({ codes: nextCodes });
+                  }}
                   config={config}
-                  setConfig={updateConfigLive}
+                  setConfig={async (updater) => {
+                    const nextCfg = typeof updater === "function" ? updater(config) : updater;
+                    setConfig(nextCfg);
+                    await pushStateEverywhere({ config: nextCfg });
+                  }}
                   paymentMethods={paymentMethods}
-                  setPaymentMethods={updatePaymentMethodsLive}
+                  setPaymentMethods={async (updater) => {
+                    const nextPm =
+                      typeof updater === "function" ? updater(paymentMethods) : updater;
+                    setPaymentMethods(nextPm);
+                    await pushStateEverywhere({ paymentMethods: nextPm });
+                  }}
                   encashments={encashments}
-                  setEncashments={updateEncashmentsLive}
-                  transactions={transactions}
-                  liveEventLog={liveEventLog}
-                  lastSyncTime={lastSyncTime}
+                  setEncashments={async (updater) => {
+                    const nextEnc = typeof updater === "function" ? updater(encashments) : updater;
+                    setEncashments(nextEnc);
+                    await pushStateEverywhere({ encashments: nextEnc });
+                  }}
+                  activityFeed={activityFeed}
                   syncStatus={syncStatus}
+                  lastSyncAt={lastSyncAt}
+                  forceCloudPull={forceCloudPull}
                   activateMemberAccount={activateMemberAccount}
                   showToast={showToast}
                   onResetDemo={handleResetDemo}
@@ -1432,8 +1432,7 @@
                         : "text-slate-400 hover:text-slate-200"
                     }`}
                   >
-                    <Icon name={tab.icon} className={`w-4 h-4 ${active ? "text-cyan-300" : ""}`} />
-                    <span className="text-[10px] font-bold mt-1">{tab.label}</span>
+                    <span className="text-[11px] font-bold">{tab.label}</span>
                   </button>
                 );
               })}
@@ -1443,9 +1442,9 @@
       );
     }
 
-    /* ========================================================================
-       1. AUTH PORTAL (LOGIN + PRE-REGISTRATION WITH QR & OPTIONAL REF NUMBER)
-       ======================================================================== */
+    /* ============================================================================
+       5. AUTH PORTAL (LOGIN + PRE-REGISTRATION — NO DEMO ACCOUNT BUTTONS)
+       ============================================================================ */
     function AuthPortal({
       authView,
       setAuthView,
@@ -1538,7 +1537,7 @@
                   required
                   value={loginUsername}
                   onChange={(e) => setLoginUsername(e.target.value)}
-                  placeholder="e.g. juan168"
+                  placeholder="Enter your username"
                   className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none"
                 />
               </div>
@@ -1552,14 +1551,14 @@
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none pr-11"
+                    className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-cyan-400 focus:outline-none pr-16"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPass(!showPass)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 hover:text-white"
                   >
-                    <Icon name={showPass ? "eye-off" : "eye"} className="w-4 h-4" />
+                    {showPass ? "HIDE" : "SHOW"}
                   </button>
                 </div>
               </div>
@@ -1582,7 +1581,9 @@
 
               <div className="grid grid-cols-1 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">Full Name *</label>
+                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                    Full Name *
+                  </label>
                   <input
                     type="text"
                     required
@@ -1595,7 +1596,9 @@
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-300 mb-1">Email *</label>
+                    <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                      Email *
+                    </label>
                     <input
                       type="email"
                       required
@@ -1663,7 +1666,7 @@
                     placeholder={
                       hasEncodedNonRootAdminOrMember
                         ? "Enter active member sponsor (e.g. juan168)"
-                        : "e.g. root or juan168"
+                        : "Enter sponsor username"
                     }
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-cyan-500/40 text-xs font-mono text-cyan-200 focus:border-cyan-400 focus:outline-none"
                   />
@@ -1742,9 +1745,9 @@
       );
     }
 
-    /* ========================================================================
-       2. DASHBOARD OVERVIEW (REFERRAL LINK, PROSPECT ENCODER, COMPENSATION & LEDGER)
-       ======================================================================== */
+    /* ============================================================================
+       6. DASHBOARD OVERVIEW
+       ============================================================================ */
     function DashboardOverview({
       currentUser,
       config,
@@ -1775,15 +1778,17 @@
       const copyReferralLink = () => {
         try {
           navigator.clipboard.writeText(referralLink);
-        } catch {}
+        } catch {
+          /* Fallback */
+        }
         setCopiedLink(true);
         showToast("Pre-registration referral link copied!");
         setTimeout(() => setCopiedLink(false), 2500);
       };
 
-      const handleEncodeProspect = (e) => {
+      const handleEncodeProspect = async (e) => {
         e.preventDefault();
-        const created = onRegisterProspect({
+        const created = await onRegisterProspect({
           fullName: pFullName,
           email: pEmail,
           contact: pContact,
@@ -1811,16 +1816,14 @@
             {!isRootAccount && (
               <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/50 border border-cyan-500/30 p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                    <Icon name="share-2" className="w-4 h-4 text-cyan-400" />
-                    <span>Pre-Registration Link</span>
-                  </h2>
+                  <h2 className="text-sm font-bold text-white">Pre-Registration Referral Link</h2>
                   <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 text-[10px] font-bold">
                     Active For All
                   </span>
                 </div>
                 <p className="text-xs text-slate-400">
-                  Share this link to pre-register prospects under <span className="text-cyan-300 font-mono">@{currentUser.username}</span>.
+                  Share this link to pre-register prospects under{" "}
+                  <span className="text-cyan-300 font-mono">@{currentUser.username}</span>.
                 </p>
 
                 <div className="flex items-center gap-2">
@@ -1833,10 +1836,9 @@
                   <button
                     type="button"
                     onClick={copyReferralLink}
-                    className="px-3.5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs flex items-center gap-1.5 transition shrink-0"
+                    className="px-3.5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs transition shrink-0"
                   >
-                    <Icon name={copiedLink ? "check" : "copy"} className="w-4 h-4" />
-                    <span>{copiedLink ? "Copied" : "Copy"}</span>
+                    {copiedLink ? "Copied!" : "Copy"}
                   </button>
                 </div>
               </div>
@@ -1844,10 +1846,7 @@
 
             <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-3">
               <div>
-                <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Icon name="user-plus" className="w-4 h-4 text-emerald-400" />
-                  <span>Encode Direct Prospect</span>
-                </h2>
+                <h2 className="text-sm font-bold text-white">Encode Direct Prospect</h2>
                 <p className="text-[11px] text-slate-400 mt-0.5">
                   Register a prospect directly into your downline. Activate via Code Vault anytime.
                 </p>
@@ -1927,9 +1926,8 @@
 
           <div className="lg:col-span-5 space-y-4">
             <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-2.5">
-              <h3 className="text-xs font-bold text-white flex items-center gap-2 uppercase tracking-wider">
-                <Icon name="award" className="w-4 h-4 text-cyan-400" />
-                <span>₱{config.registrationFee} Compensation Matrix</span>
+              <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+                ₱{config.registrationFee} Compensation Matrix
               </h3>
 
               <div className="space-y-2">
@@ -2018,9 +2016,9 @@
       );
     }
 
-    /* ========================================================================
-       3. INTERACTIVE 10-LEVEL DOWNLINE GENEALOGY TREE VIEW
-       ======================================================================== */
+    /* ============================================================================
+       7. INTERACTIVE 10-LEVEL DOWNLINE GENEALOGY TREE VIEW
+       ============================================================================ */
     function GenealogyView({ currentUser, users, config }) {
       const [viewMode, setViewMode] = useState("tree");
       const [focusedUsername, setFocusedUsername] = useState(currentUser.username);
@@ -2111,6 +2109,9 @@
           (nodeUser.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
             nodeUser.username.toLowerCase().includes(searchQuery.toLowerCase()));
 
+        const levelCount = config.unilevelEndLevel - config.unilevelStartLevel + 1;
+        const unilevelRate = levelCount > 0 ? config.unilevelTotalPool / levelCount : 0;
+
         const levelRate =
           relativeLevel === 0
             ? null
@@ -2118,7 +2119,7 @@
             ? config.directReferralBonus
             : relativeLevel === 2
             ? config.leadershipBonus
-            : config.unilevelTotalPool / 8;
+            : unilevelRate;
 
         return (
           <div key={nodeUser.id} className="select-none">
@@ -2137,10 +2138,9 @@
                     <button
                       type="button"
                       onClick={() => toggleNodeExpand(nodeUser.username)}
-                      className="w-7 h-7 rounded-xl bg-slate-900 hover:bg-cyan-500/20 border border-slate-700 flex items-center justify-center text-cyan-300 shrink-0 transition"
-                      title={isExpanded ? "Collapse downlines" : "Expand downlines"}
+                      className="w-7 h-7 rounded-xl bg-slate-900 hover:bg-cyan-500/20 border border-slate-700 flex items-center justify-center text-cyan-300 font-bold text-xs shrink-0 transition"
                     >
-                      <Icon name={isExpanded ? "chevron-down" : "chevron-right"} className="w-4 h-4" />
+                      {isExpanded ? "▼" : "▶"}
                     </button>
                   ) : (
                     <div className="w-7 h-7 rounded-xl bg-slate-900/50 border border-slate-800/80 flex items-center justify-center text-slate-600 shrink-0">
@@ -2199,10 +2199,9 @@
                           [nodeUser.username.toLowerCase()]: true,
                         }));
                       }}
-                      title="Focus tree on this member"
-                      className="p-1.5 rounded-lg bg-slate-900 hover:bg-cyan-500/20 text-slate-400 hover:text-cyan-300 border border-slate-800 transition"
+                      className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-cyan-500/20 text-slate-400 hover:text-cyan-300 border border-slate-800 text-[10px] font-bold transition"
                     >
-                      <Icon name="git-branch" className="w-3.5 h-3.5" />
+                      Focus
                     </button>
                   )}
                 </div>
@@ -2221,6 +2220,8 @@
       const levelsData = useMemo(() => {
         const result = [];
         let currentParents = [focusedUser.username.toLowerCase()];
+        const levelCount = config.unilevelEndLevel - config.unilevelStartLevel + 1;
+        const unilevelRate = levelCount > 0 ? config.unilevelTotalPool / levelCount : 0;
 
         for (let lvl = 1; lvl <= 10; lvl++) {
           const membersAtLevel = users.filter(
@@ -2234,7 +2235,7 @@
                 ? config.directReferralBonus
                 : lvl === 2
                 ? config.leadershipBonus
-                : config.unilevelTotalPool / 8,
+                : unilevelRate,
             bonusLabel:
               lvl === 1
                 ? "Direct Referral"
@@ -2248,7 +2249,7 @@
               result.push({
                 level: rem,
                 members: [],
-                bonusRate: rem === 2 ? config.leadershipBonus : config.unilevelTotalPool / 8,
+                bonusRate: rem === 2 ? config.leadershipBonus : unilevelRate,
                 bonusLabel: rem === 2 ? "Leadership Bonus" : "Unilevel Rebate",
               });
             }
@@ -2263,10 +2264,7 @@
           <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-4 space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <Icon name="git-branch" className="w-4 h-4 text-cyan-400" />
-                  <span>Interactive Genealogy</span>
-                </h2>
+                <h2 className="text-base font-bold text-white">Interactive Genealogy</h2>
                 <p className="text-[11px] text-slate-400 mt-0.5">
                   Tap any member to inspect stats or drill down into their subtree.
                 </p>
@@ -2302,7 +2300,7 @@
               <div className="flex items-center gap-1 flex-wrap p-2.5 rounded-xl bg-slate-950/90 border border-cyan-500/20 text-[11px]">
                 {lineagePath.map((crumb, idx) => (
                   <React.Fragment key={crumb.id}>
-                    {idx > 0 && <Icon name="chevron-right" className="w-3 h-3 text-slate-600" />}
+                    {idx > 0 && <span className="text-slate-600">›</span>}
                     <button
                       type="button"
                       onClick={() => setFocusedUsername(crumb.username)}
@@ -2320,19 +2318,16 @@
             )}
 
             <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Icon name="search" className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    if (e.target.value.trim()) expandAllVisible();
-                  }}
-                  placeholder="Find member name or @username..."
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none"
-                />
-              </div>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  if (e.target.value.trim()) expandAllVisible();
+                }}
+                placeholder="Find member name or @username..."
+                className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none"
+              />
 
               {viewMode === "tree" ? (
                 <div className="flex items-center gap-1 shrink-0">
@@ -2471,9 +2466,9 @@
                   <button
                     type="button"
                     onClick={() => setInspectedMember(null)}
-                    className="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white"
+                    className="px-2.5 py-1 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-xs font-bold"
                   >
-                    <Icon name="x" className="w-4 h-4" />
+                    ✕
                   </button>
                 </div>
 
@@ -2549,9 +2544,9 @@
       );
     }
 
-    /* ========================================================================
-       4. CODE VAULT VIEW (ENCODE ACTIVATION CODE & TRANSFER CODES TO MEMBERS)
-       ======================================================================== */
+    /* ============================================================================
+       8. CODE VAULT VIEW
+       ============================================================================ */
     function CodeVaultView({
       currentUser,
       users,
@@ -2581,7 +2576,7 @@
         [myCodes]
       );
 
-      const handleEncodeSubmit = (e) => {
+      const handleEncodeSubmit = async (e) => {
         e.preventDefault();
         const cleanCode = encodeCodeInput.trim().toUpperCase();
         const foundCode = codes.find((c) => c.code.toUpperCase() === cleanCode);
@@ -2596,8 +2591,13 @@
         }
 
         const target = encodeTargetUser.trim() || currentUser.username;
-        const success = activateMemberAccount(target, foundCode.type, foundCode.code);
+        const success = await activateMemberAccount(target, foundCode.type, foundCode.code);
         if (success) {
+          await setCodes((prev) =>
+            prev.map((c) =>
+              c.id === foundCode.id ? { ...c, status: "USED", usedBy: target.toLowerCase() } : c
+            )
+          );
           setEncodeCodeInput("");
           showToast(
             `Account @${target} activated as ${foundCode.type} SLOT using ${foundCode.code}!`
@@ -2605,7 +2605,7 @@
         }
       };
 
-      const handleTransferSubmit = (e) => {
+      const handleTransferSubmit = async (e) => {
         e.preventDefault();
         if (!transferCodeId) {
           showToast("Select an available code to transfer.", "error");
@@ -2622,7 +2622,7 @@
           return;
         }
 
-        setCodes((prev) =>
+        await setCodes((prev) =>
           prev.map((c) =>
             c.id === transferCodeId ? { ...c, ownerUsername: recipientUser.username } : c
           )
@@ -2637,10 +2637,7 @@
           <div className="lg:col-span-5 space-y-4">
             <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-4 space-y-3">
               <div>
-                <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Icon name="key" className="w-4 h-4 text-cyan-400" />
-                  <span>Encode Activation Code</span>
-                </h2>
+                <h2 className="text-sm font-bold text-white">Encode Activation Code</h2>
                 <p className="text-[11px] text-slate-400 mt-0.5">
                   Activate your own pre-registered account or encode a code for a downline.
                 </p>
@@ -2686,10 +2683,7 @@
 
             <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-3">
               <div>
-                <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Icon name="send" className="w-4 h-4 text-purple-400" />
-                  <span>Transfer Code to Member</span>
-                </h2>
+                <h2 className="text-sm font-bold text-white">Transfer Code to Member</h2>
                 <p className="text-[11px] text-slate-400 mt-0.5">
                   Send unused codes from your vault to any Net 168 member.
                 </p>
@@ -2774,7 +2768,9 @@
                           </span>
                         </div>
                         <p className="text-[10px] text-slate-500 mt-0.5">
-                          {c.status === "USED" ? `Used by @${c.usedBy}` : "Ready to encode or transfer"}
+                          {c.status === "USED"
+                            ? `Used by @${c.usedBy}`
+                            : "Ready to encode or transfer"}
                         </p>
                       </div>
 
@@ -2802,9 +2798,9 @@
       );
     }
 
-    /* ========================================================================
-       5. WALLET & TUESDAY ENCASHMENT PORTAL (TUESDAY 1:00 AM - 11:00 PM)
-       ======================================================================== */
+    /* ============================================================================
+       9. WALLET & TUESDAY ENCASHMENT PORTAL
+       ============================================================================ */
     function WalletEncashmentView({
       currentUser,
       setUsers,
@@ -2831,7 +2827,7 @@
         [encashments, currentUser.username]
       );
 
-      const handleRequestEncashment = (e) => {
+      const handleRequestEncashment = async (e) => {
         e.preventDefault();
         if (isUnpaid) {
           showToast(
@@ -2856,11 +2852,9 @@
         }
 
         const nextWalletBalance = currentUser.availableWallet - numAmount;
-        setUsers((prev) =>
+        await setUsers((prev) =>
           prev.map((u) =>
-            u.id === currentUser.id
-              ? { ...u, availableWallet: nextWalletBalance }
-              : u
+            u.id === currentUser.id ? { ...u, availableWallet: nextWalletBalance } : u
           )
         );
 
@@ -2875,7 +2869,7 @@
           requestedAt: new Date().toISOString(),
         };
 
-        setEncashments((prev) => [newReq, ...prev]);
+        await setEncashments((prev) => [newReq, ...prev]);
         setAmount("");
         showToast(`Encashment request for ${formatPHP(numAmount)} submitted!`);
       };
@@ -2885,10 +2879,7 @@
           <div className="lg:col-span-6 rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-4 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Icon name="wallet" className="w-4 h-4 text-cyan-400" />
-                  <span>Tuesday Encashment</span>
-                </h2>
+                <h2 className="text-sm font-bold text-white">Tuesday Encashment</h2>
                 <p className="text-[11px] text-slate-400 mt-0.5">
                   Schedule: Every Tuesday, 1:00 AM – 11:00 PM.
                 </p>
@@ -2909,25 +2900,19 @@
             </div>
 
             <div
-              className={`p-3 rounded-xl border flex items-center gap-2.5 ${
+              className={`p-3 rounded-xl border ${
                 windowStatus.isOpen
                   ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-200"
                   : "bg-rose-500/10 border-rose-500/30 text-rose-200"
               }`}
             >
-              <Icon name="clock" className="w-4 h-4 shrink-0" />
-              <div>
-                <p className="text-[11px] font-black uppercase tracking-wide">{windowStatus.label}</p>
-                <p className="text-[10px] opacity-85">{windowStatus.detail}</p>
-              </div>
+              <p className="text-[11px] font-black uppercase tracking-wide">{windowStatus.label}</p>
+              <p className="text-[10px] opacity-85">{windowStatus.detail}</p>
             </div>
 
             {isUnpaid && (
-              <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs flex items-center gap-2.5">
-                <Icon name="lock" className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>
-                  <strong>Wallet Encashment Held:</strong> Activate your Paid Slot first to unlock encashment.
-                </span>
+              <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs">
+                <strong>Wallet Encashment Held:</strong> Activate your Paid Slot first to unlock encashment.
               </div>
             )}
 
@@ -3047,9 +3032,9 @@
       );
     }
 
-    /* ========================================================================
-       6. ADMIN CONTROL PANEL (LIVE MONITOR, CODES, MEMBER EDIT, REBATES, QR PAYMENTS)
-       ======================================================================== */
+    /* ============================================================================
+       10. ADMIN CONTROL PANEL (LIVE TELEMETRY, MEMBERS, CODES, REBATES, QR PAY)
+       ============================================================================ */
     function AdminControlPanel({
       users,
       setUsers,
@@ -3061,10 +3046,10 @@
       setPaymentMethods,
       encashments,
       setEncashments,
-      transactions,
-      liveEventLog = [],
-      lastSyncTime,
+      activityFeed,
       syncStatus,
+      lastSyncAt,
+      forceCloudPull,
       activateMemberAccount,
       showToast,
       onResetDemo,
@@ -3080,7 +3065,11 @@
       const [newPmAccNum, setNewPmAccNum] = useState("");
       const [newPmQrUrl, setNewPmQrUrl] = useState("");
 
-      const handleGenerateCodes = (e) => {
+      const paidCount = useMemo(() => users.filter((u) => u.status === "PAID").length, [users]);
+      const unpaidCount = useMemo(() => users.filter((u) => u.status === "UNPAID").length, [users]);
+      const freeCount = useMemo(() => users.filter((u) => u.status === "FREE").length, [users]);
+
+      const handleGenerateCodes = async (e) => {
         e.preventDefault();
         const qty = Math.min(Math.max(1, Number(codeQty)), 50);
         const owner =
@@ -3097,11 +3086,11 @@
           createdAt: new Date().toISOString(),
         }));
 
-        setCodes((prev) => [...generated, ...prev]);
+        await setCodes((prev) => [...generated, ...prev]);
         showToast(`Generated ${qty} ${codeType} slot code(s) assigned to @${owner}!`);
       };
 
-      const handleSaveMemberEdit = (e) => {
+      const handleSaveMemberEdit = async (e) => {
         e.preventDefault();
         if (!editingMember) return;
 
@@ -3128,7 +3117,7 @@
 
         const oldUsernameLower = oldUser.username.toLowerCase();
 
-        setUsers((prev) =>
+        await setUsers((prev) =>
           prev.map((u) => {
             if (u.id === editingMember.id) {
               return {
@@ -3151,7 +3140,7 @@
         );
 
         if (oldUsernameLower !== cleanNewUsername) {
-          setCodes((prev) =>
+          await setCodes((prev) =>
             prev.map((c) => ({
               ...c,
               ownerUsername:
@@ -3164,7 +3153,7 @@
                   : c.usedBy,
             }))
           );
-          setEncashments((prev) =>
+          await setEncashments((prev) =>
             prev.map((enc) =>
               enc.username.toLowerCase() === oldUsernameLower
                 ? { ...enc, username: cleanNewUsername }
@@ -3173,11 +3162,11 @@
           );
         }
 
-        showToast(`Updated member details & username (@${cleanNewUsername}).`);
+        showToast(`Updated member details & username (@${cleanNewUsername}) across all devices.`);
         setEditingMember(null);
       };
 
-      const handleAddPaymentMethod = (e) => {
+      const handleAddPaymentMethod = async (e) => {
         e.preventDefault();
         const newPm = {
           id: `pm-${Date.now()}`,
@@ -3185,95 +3174,97 @@
           accountName: newPmAccName.trim(),
           accountNumber: newPmAccNum.trim(),
           instructions: "Send exact ₱168 registration amount and attach reference number.",
-          qrType: "custom",
           customQrUrl: newPmQrUrl.trim(),
           active: true,
         };
-        setPaymentMethods((prev) => [...prev, newPm]);
+        await setPaymentMethods((prev) => [...prev, newPm]);
         setNewPmName("");
         setNewPmAccName("");
         setNewPmAccNum("");
         setNewPmQrUrl("");
-        showToast(`Added payment method: ${newPm.name} (synced to all registration links!)`);
+        showToast(`Added payment method: ${newPm.name}`);
       };
 
       const handleQrFileUpload = (pmId, file) => {
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => {
-          setPaymentMethods((prev) =>
+        reader.onload = async () => {
+          await setPaymentMethods((prev) =>
             prev.map((pm) => (pm.id === pmId ? { ...pm, customQrUrl: reader.result } : pm))
           );
-          showToast("QR Code image uploaded & synced to all registration links!");
+          showToast("QR Code image uploaded & synced!");
         };
         reader.readAsDataURL(file);
       };
 
-      const totalPaidMembers = users.filter((u) => u.status === "PAID").length;
-      const totalUnpaidMembers = users.filter((u) => u.status === "UNPAID").length;
-      const totalFreeMembers = users.filter((u) => u.status === "FREE").length;
-
       return (
         <div className="space-y-4">
           <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/30 p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-black text-white flex items-center gap-2">
-                  <Icon name="shield" className="w-4 h-4 text-cyan-400" />
-                  <span>Admin Control Core (Live Monitor)</span>
+                <h2 className="text-sm font-black text-white">
+                  Admin Control Core — Live Telemetry
                 </h2>
-                <p className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>
-                    {syncStatus} • Auto-syncing all linked accounts ({lastSyncTime})
-                  </span>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  {syncStatus} • Last sync: {new Date(lastSyncAt).toLocaleTimeString()}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={onResetDemo}
-                className="px-2.5 py-1.5 rounded-xl bg-slate-950 hover:bg-rose-500/20 border border-slate-800 hover:border-rose-500/40 text-[10px] font-bold text-slate-400 hover:text-rose-300 flex items-center gap-1 transition"
-              >
-                <Icon name="refresh-cw" className="w-3 h-3" />
-                <span>Reset</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={forceCloudPull}
+                  className="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-bold text-emerald-300"
+                >
+                  Sync Now
+                </button>
+                <button
+                  type="button"
+                  onClick={onResetDemo}
+                  className="px-2.5 py-1.5 rounded-xl bg-slate-950 hover:bg-rose-500/20 border border-slate-800 hover:border-rose-500/40 text-[10px] font-bold text-slate-400 hover:text-rose-300"
+                >
+                  Reset
+                </button>
+              </div>
             </div>
 
-            {/* Real-Time System Metrics Bar */}
             <div className="grid grid-cols-3 gap-2">
-              <div className="p-2.5 rounded-xl bg-slate-950 border border-emerald-500/25 text-center">
-                <p className="text-[10px] text-slate-400 uppercase">Paid Slots</p>
-                <p className="text-base font-black text-emerald-400">{totalPaidMembers}</p>
+              <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center">
+                <p className="text-[10px] font-bold text-emerald-300 uppercase">Paid Slots</p>
+                <p className="text-base font-black text-white">{paidCount}</p>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-950 border border-amber-500/25 text-center">
-                <p className="text-[10px] text-slate-400 uppercase">Pre-Reg (Unpaid)</p>
-                <p className="text-base font-black text-amber-400">{totalUnpaidMembers}</p>
+              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-center">
+                <p className="text-[10px] font-bold text-amber-300 uppercase">Pre-Reg Unpaid</p>
+                <p className="text-base font-black text-white">{unpaidCount}</p>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-center">
-                <p className="text-[10px] text-slate-400 uppercase">Free Slots</p>
-                <p className="text-base font-black text-cyan-300">{totalFreeMembers}</p>
+              <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-center">
+                <p className="text-[10px] font-bold text-cyan-300 uppercase">Free Slots</p>
+                <p className="text-base font-black text-white">{freeCount}</p>
               </div>
             </div>
 
-            {liveEventLog.length > 0 && (
-              <div className="p-2.5 rounded-xl bg-slate-950/90 border border-emerald-500/30 space-y-1">
-                <div className="flex items-center justify-between text-[10px] font-bold text-emerald-300 uppercase tracking-wider">
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                    <span>Live Registration & Sync Stream</span>
-                  </span>
-                  <span className="font-mono text-slate-400">{liveEventLog[0].time}</span>
-                </div>
-                <p className="text-[11px] font-mono text-cyan-200 truncate">
-                  {liveEventLog[0].text}
+            {activityFeed && activityFeed.length > 0 && (
+              <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-2.5 space-y-1.5 max-h-28 overflow-y-auto">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">
+                  Live Member & System Feed
                 </p>
+                {activityFeed.slice(0, 6).map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-2 text-[11px] text-slate-300"
+                  >
+                    <span className="truncate">{item.text}</span>
+                    <span className="text-[9px] font-mono text-slate-500 shrink-0">
+                      {new Date(item.createdAt).toLocaleTimeString()}
+                    </span>
+                  </div>
+                ))}
               </div>
             )}
 
             <div className="grid grid-cols-4 gap-1.5">
               {[
-                { id: "members", label: `Members (${users.length})` },
-                { id: "codes", label: `Codes (${codes.length})` },
+                { id: "members", label: "Members" },
+                { id: "codes", label: "Codes" },
                 { id: "rebates", label: "Rebates" },
                 { id: "payments", label: "QR Pay" },
               ].map((t) => (
@@ -3309,20 +3300,24 @@
                       >
                         <div className="text-xs">
                           <span className="font-bold text-white">@{enc.username}</span> •{" "}
-                          <span className="text-emerald-400 font-black">{formatPHP(enc.amount)}</span>
+                          <span className="text-emerald-400 font-black">
+                            {formatPHP(enc.amount)}
+                          </span>
                           <p className="text-[10px] text-slate-400">
                             {enc.method} ({enc.accountNumber})
                           </p>
                         </div>
                         <button
                           type="button"
-                          onClick={() => {
-                            setEncashments((prev) =>
+                          onClick={async () => {
+                            await setEncashments((prev) =>
                               prev.map((item) =>
                                 item.id === enc.id ? { ...item, status: "APPROVED" } : item
                               )
                             );
-                            showToast(`Approved payout of ${formatPHP(enc.amount)} for @${enc.username}`);
+                            showToast(
+                              `Approved payout of ${formatPHP(enc.amount)} for @${enc.username}`
+                            );
                           }}
                           className="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black text-[11px] shrink-0"
                         >
@@ -3334,14 +3329,11 @@
               )}
 
               <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-                    Live Member Feed ({users.length} Registered)
-                  </h3>
-                  <span className="text-[10px] text-emerald-400 font-mono">Newest First</span>
-                </div>
+                <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+                  All Registered Members ({users.length})
+                </h3>
                 <div className="space-y-2">
-                  {[...users].reverse().map((u) => (
+                  {users.map((u) => (
                     <div
                       key={u.id}
                       className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2"
@@ -3350,10 +3342,14 @@
                         <div>
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="text-xs font-bold text-white">{u.fullName}</span>
-                            <span className="text-[11px] font-mono text-cyan-300">@{u.username}</span>
+                            <span className="text-[11px] font-mono text-cyan-300">
+                              @{u.username}
+                            </span>
                           </div>
                           <p className="text-[10px] text-slate-400 mt-0.5">
-                            Sponsor: @{u.sponsorUsername || "ROOT"} • Ref: {u.referenceNumber || "None"} • {u.contact}
+                            Sponsor: @{u.sponsorUsername || "ROOT"} • Ref:{" "}
+                            {u.referenceNumber || "None"} • Wallet:{" "}
+                            {formatPHP(u.availableWallet)}
                           </p>
                         </div>
                         <span
@@ -3374,9 +3370,9 @@
                           <>
                             <button
                               type="button"
-                              onClick={() => {
-                                if (activateMemberAccount(u.username, "PAID")) {
-                                  showToast(`Activated @${u.username} as PAID SLOT & synced all uplines!`);
+                              onClick={async () => {
+                                if (await activateMemberAccount(u.username, "PAID")) {
+                                  showToast(`Activated @${u.username} as PAID SLOT!`);
                                 }
                               }}
                               className="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[10px]"
@@ -3385,8 +3381,8 @@
                             </button>
                             <button
                               type="button"
-                              onClick={() => {
-                                if (activateMemberAccount(u.username, "FREE")) {
+                              onClick={async () => {
+                                if (await activateMemberAccount(u.username, "FREE")) {
                                   showToast(`Activated @${u.username} as FREE SLOT!`);
                                 }
                               }}
@@ -3399,10 +3395,9 @@
                         <button
                           type="button"
                           onClick={() => setEditingMember({ ...u })}
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[10px] flex items-center gap-1 ml-auto"
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[10px] ml-auto"
                         >
-                          <Icon name="edit-3" className="w-3 h-3" />
-                          <span>Edit</span>
+                          Edit
                         </button>
                       </div>
                     </div>
@@ -3468,7 +3463,9 @@
                   >
                     <div>
                       <span className="font-mono font-bold text-white">{c.code}</span>
-                      <span className="ml-2 text-[10px] text-slate-400">Owner: @{c.ownerUsername}</span>
+                      <span className="ml-2 text-[10px] text-slate-400">
+                        Owner: @{c.ownerUsername}
+                      </span>
                     </div>
                     <span
                       className={`px-2 py-0.5 rounded text-[9px] font-black uppercase ${
@@ -3487,9 +3484,8 @@
 
           {adminSubTab === "rebates" && (
             <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-3">
-              <h3 className="text-xs font-bold text-white flex items-center gap-2 uppercase tracking-wider">
-                <Icon name="sliders" className="w-4 h-4 text-cyan-400" />
-                <span>Compensation & Rebate Editor</span>
+              <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+                Compensation & Rebate Editor
               </h3>
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -3552,12 +3548,13 @@
 
               <button
                 type="button"
-                onClick={() =>
-                  showToast("Compensation & rebate rates synced across all member dashboards!")
-                }
+                onClick={async () => {
+                  await setConfig({ ...config });
+                  showToast("Compensation & rebate settings synced live across all accounts!");
+                }}
                 className="w-full py-3 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs"
               >
-                SYNC REBATE SETTINGS LIVE
+                SAVE & SYNC REBATE SETTINGS
               </button>
             </div>
           )}
@@ -3574,13 +3571,13 @@
                       <span className="font-bold text-xs text-white">{pm.name}</span>
                       <button
                         type="button"
-                        onClick={() =>
-                          setPaymentMethods((prev) =>
+                        onClick={async () => {
+                          await setPaymentMethods((prev) =>
                             prev.map((item) =>
                               item.id === pm.id ? { ...item, active: !item.active } : item
                             )
-                          )
-                        }
+                          );
+                        }}
                         className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                           pm.active
                             ? "bg-emerald-500/20 text-emerald-300"
@@ -3594,26 +3591,26 @@
                     <input
                       type="text"
                       value={pm.accountName}
-                      onChange={(e) =>
-                        setPaymentMethods((prev) =>
+                      onChange={async (e) => {
+                        await setPaymentMethods((prev) =>
                           prev.map((item) =>
                             item.id === pm.id ? { ...item, accountName: e.target.value } : item
                           )
-                        )
-                      }
+                        );
+                      }}
                       placeholder="Account Name"
                       className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
                     />
                     <input
                       type="text"
                       value={pm.accountNumber}
-                      onChange={(e) =>
-                        setPaymentMethods((prev) =>
+                      onChange={async (e) => {
+                        await setPaymentMethods((prev) =>
                           prev.map((item) =>
                             item.id === pm.id ? { ...item, accountNumber: e.target.value } : item
                           )
-                        )
-                      }
+                        );
+                      }}
                       placeholder="Account Number"
                       className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-cyan-300"
                     />
@@ -3637,13 +3634,13 @@
                         {pm.customQrUrl && (
                           <button
                             type="button"
-                            onClick={() =>
-                              setPaymentMethods((prev) =>
+                            onClick={async () => {
+                              await setPaymentMethods((prev) =>
                                 prev.map((item) =>
                                   item.id === pm.id ? { ...item, customQrUrl: "" } : item
                                 )
-                              )
-                            }
+                              );
+                            }}
                             className="text-[10px] text-rose-400 hover:underline block"
                           >
                             Reset to Built-in Cyber QR
@@ -3710,9 +3707,9 @@
                   <button
                     type="button"
                     onClick={() => setEditingMember(null)}
-                    className="text-slate-400 hover:text-white"
+                    className="text-slate-400 hover:text-white font-bold text-xs"
                   >
-                    <Icon name="x" className="w-4 h-4" />
+                    ✕
                   </button>
                 </div>
                 <form onSubmit={handleSaveMemberEdit} className="space-y-2.5">
@@ -3785,7 +3782,7 @@
                       type="submit"
                       className="flex-1 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs"
                     >
-                      Save & Sync
+                      Save & Sync Changes
                     </button>
                     <button
                       type="button"
@@ -3803,9 +3800,9 @@
       );
     }
 
-    /* ========================================================================
-       TOAST NOTIFICATION BANNER
-       ======================================================================== */
+    /* ============================================================================
+       11. TOAST NOTIFICATION BANNER
+       ============================================================================ */
     function ToastBanner({ toast, onClose }) {
       const isError = toast.type === "error";
       return (
@@ -3817,23 +3814,29 @@
                 : "bg-slate-900/95 border-cyan-400/60 text-cyan-100"
             }`}
           >
-            <div className="flex items-center gap-2 text-xs font-semibold">
-              <Icon
-                name={isError ? "alert-circle" : "check-circle-2"}
-                className={`w-4 h-4 shrink-0 ${isError ? "text-rose-400" : "text-emerald-400"}`}
-              />
-              <span>{toast.message}</span>
-            </div>
-            <button type="button" onClick={onClose} className="text-slate-400 hover:text-white">
-              <Icon name="x" className="w-4 h-4" />
+            <span className="text-xs font-semibold">{toast.message}</span>
+            <button type="button" onClick={onClose} className="text-slate-400 hover:text-white font-bold text-xs">
+              ✕
             </button>
           </div>
         </div>
       );
     }
 
-    const root = ReactDOM.createRoot(document.getElementById("root"));
-    root.render(<App />);
+    function mountNet168App() {
+      const container = document.getElementById("root");
+      if (!container) return;
+      if (!window.__net168ReactRoot) {
+        window.__net168ReactRoot = ReactDOM.createRoot(container);
+      }
+      window.__net168ReactRoot.render(<App />);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", mountNet168App);
+    } else {
+      mountNet168App();
+    }
   </script>
 </body>
 </html>
